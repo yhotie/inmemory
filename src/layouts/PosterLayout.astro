@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import floralWreath from '../assets/floral_wreath.webp';
 import BaseHead from '../components/BaseHead.astro';
 
 type Props = CollectionEntry<'memory'>['data'];
@@ -41,51 +42,9 @@ const deathYear = deathDate.getFullYear();
         <!-- Photo Frame with Floral Decoration -->
         <div class="photo-section">
           <div class="floral-ring">
-            <!-- Wreath SVG -->
+            <!-- Wreath WebP Image -->
             <div class="wreath-bg">
-              <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" class="wreath-svg">
-                <defs>
-                  <!-- Elegant elongated leaf -->
-                  <g id="leaf">
-                    <path d="M150,5 C170,30 160,70 150,95 C140,70 130,30 150,5 Z" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.2" />
-                    <path d="M150,5 L150,95" stroke="#9ca3af" stroke-width="1" />
-                  </g>
-                  <!-- Smaller secondary leaf -->
-                  <g id="leaf-small">
-                    <path d="M150,25 C162,40 156,70 150,85 C144,70 138,40 150,25 Z" fill="#e5e7eb" stroke="#d1d5db" stroke-width="1" />
-                  </g>
-                  <!-- Decorative berries & stems -->
-                  <g id="berries">
-                    <circle cx="150" cy="12" r="2.5" fill="#6b7280" />
-                    <circle cx="144" cy="22" r="2" fill="#9ca3af" />
-                    <circle cx="156" cy="22" r="2" fill="#9ca3af" />
-                    <path d="M150,12 L150,95 M144,22 L150,35 M156,22 L150,35" stroke="#d1d5db" stroke-width="0.8" fill="none" />
-                  </g>
-
-                  <!-- Composite branch -->
-                  <g id="wreath-branch">
-                    <use href="#berries" transform="rotate(7 150 150)" />
-                    <use href="#berries" transform="rotate(-7 150 150)" />
-                    <use href="#leaf-small" transform="rotate(15 150 150)" />
-                    <use href="#leaf-small" transform="rotate(-15 150 150)" />
-                    <use href="#leaf" />
-                  </g>
-                </defs>
-
-                <!-- Rotate branches to form a wreath -->
-                <use href="#wreath-branch" transform="rotate(0 150 150)" />
-                <use href="#wreath-branch" transform="rotate(30 150 150)" />
-                <use href="#wreath-branch" transform="rotate(60 150 150)" />
-                <use href="#wreath-branch" transform="rotate(90 150 150)" />
-                <use href="#wreath-branch" transform="rotate(120 150 150)" />
-                <use href="#wreath-branch" transform="rotate(150 150 150)" />
-                <use href="#wreath-branch" transform="rotate(180 150 150)" />
-                <use href="#wreath-branch" transform="rotate(210 150 150)" />
-                <use href="#wreath-branch" transform="rotate(240 150 150)" />
-                <use href="#wreath-branch" transform="rotate(270 150 150)" />
-                <use href="#wreath-branch" transform="rotate(300 150 150)" />
-                <use href="#wreath-branch" transform="rotate(330 150 150)" />
-              </svg>
+              <Image src={floralWreath} alt="Floral Decoration" width={320} height={320} class="wreath-img" />
             </div>
 
             <!-- Inner circle photo frame -->
@@ -294,9 +253,10 @@ const deathYear = deathDate.getFullYear();
         opacity: 0.9;
       }
 
-      .wreath-svg {
+      .wreath-img {
         width: 100%;
         height: 100%;
+        object-fit: contain;
         animation: spin-slow 180s linear infinite;
         transform-origin: center center;
       }
