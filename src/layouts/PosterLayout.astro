@@ -1,0 +1,387 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+
+type Props = CollectionEntry<'memory'>['data'];
+
+const { name, description, birthDate, deathDate, heroImage } = Astro.props;
+
+const birthYear = birthDate.getFullYear();
+const deathYear = deathDate.getFullYear();
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <BaseHead title={`Turut Berduka Cita — ${name}`} description={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="poster-page">
+      <!-- Background decorative flowers top-right -->
+      <div class="deco deco--top-right"></div>
+      <!-- Background decorative flowers bottom-left -->
+      <div class="deco deco--bottom-left"></div>
+      <!-- Background decorative flowers left-center -->
+      <div class="deco deco--left-center"></div>
+
+      <div class="poster-card">
+
+        <!-- Arabic Calligraphy -->
+        <div class="arabic-verse">
+          إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ
+        </div>
+
+        <!-- Subtitle -->
+        <p class="subtitle">TURUT BERDUKA CITA</p>
+
+        <!-- Photo Frame with Floral Decoration -->
+        <div class="photo-section">
+          <div class="floral-ring">
+            <!-- Decorative petal elements -->
+            <div class="petal petal--1"></div>
+            <div class="petal petal--2"></div>
+            <div class="petal petal--3"></div>
+            <div class="petal petal--4"></div>
+            <div class="petal petal--5"></div>
+            <div class="petal petal--6"></div>
+            <div class="petal petal--7"></div>
+            <div class="petal petal--8"></div>
+
+            <!-- Inner circle photo frame -->
+            <div class="photo-frame-outer">
+              <div class="photo-frame-inner">
+                {heroImage ? (
+                  <Image
+                    src={heroImage}
+                    alt={`Foto ${name}`}
+                    width={220}
+                    height={280}
+                    class="photo-img"
+                  />
+                ) : (
+                  <div class="photo-placeholder">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="60" height="60">
+                      <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                    </svg>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Name & Years -->
+        <div class="identity-section">
+          <p class="atas-wafatnya">ATAS WAFATNYA :</p>
+          <h1 class="person-name">{name}</h1>
+          <div class="divider"></div>
+          <p class="life-years">{birthYear} - {deathYear}</p>
+        </div>
+
+        <!-- Prayer / Doa -->
+        <div class="prayer-section">
+          <p class="prayer-text">
+            Semoga amal ibadahnya di terima oleh Allah SWT, dan keluarga yang ditinggalkan diberi ketabahan.
+          </p>
+        </div>
+
+        <!-- Back Link -->
+        <a href="/memory" class="back-link">← Kembali ke daftar kenangan</a>
+      </div>
+    </div>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: #e8e8e8;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        padding: 2rem 1rem;
+      }
+
+      /* ===================== POSTER PAGE ===================== */
+      .poster-page {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        width: 100%;
+      }
+
+      /* Background decorative corners */
+      .deco {
+        position: fixed;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.18;
+      }
+
+      .deco--top-right {
+        top: -40px;
+        right: -40px;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(ellipse at 70% 30%, #9ca3af 0%, transparent 70%),
+          radial-gradient(circle at 50% 50%, #6b7280 0%, transparent 60%);
+        border-radius: 50%;
+        filter: blur(2px);
+        transform: rotate(20deg);
+      }
+
+      .deco--bottom-left {
+        bottom: -60px;
+        left: -60px;
+        width: 320px;
+        height: 320px;
+        background: radial-gradient(ellipse at 30% 70%, #9ca3af 0%, transparent 70%),
+          radial-gradient(circle at 50% 50%, #6b7280 0%, transparent 60%);
+        border-radius: 40% 60% 60% 40%;
+        filter: blur(3px);
+        transform: rotate(-15deg);
+      }
+
+      .deco--left-center {
+        top: 50%;
+        left: -80px;
+        transform: translateY(-50%);
+        width: 200px;
+        height: 350px;
+        background: radial-gradient(ellipse at 20% 50%, #9ca3af 0%, transparent 65%);
+        border-radius: 50%;
+        filter: blur(4px);
+        opacity: 0.12;
+      }
+
+      /* ===================== CARD ===================== */
+      .poster-card {
+        position: relative;
+        z-index: 1;
+        background: #f9f9f7;
+        width: 100%;
+        max-width: 420px;
+        border-radius: 4px;
+        padding: 3rem 2.5rem 2.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        box-shadow:
+          0 4px 6px -1px rgba(0,0,0,0.08),
+          0 10px 40px rgba(0,0,0,0.12);
+        overflow: hidden;
+      }
+
+      /* Subtle corner flower ornament using CSS pseudo-elements */
+      .poster-card::before,
+      .poster-card::after {
+        content: '';
+        position: absolute;
+        width: 130px;
+        height: 130px;
+        background:
+          radial-gradient(ellipse 30px 50px at 50% 50%, rgba(150,150,140,0.25) 0%, transparent 100%),
+          radial-gradient(ellipse 50px 30px at 50% 50%, rgba(150,150,140,0.2) 0%, transparent 100%);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .poster-card::before {
+        top: -30px;
+        right: -30px;
+        transform: rotate(20deg);
+        border: 2px solid rgba(150,150,140,0.15);
+      }
+      .poster-card::after {
+        bottom: -30px;
+        left: -30px;
+        transform: rotate(-15deg);
+        border: 2px solid rgba(150,150,140,0.15);
+      }
+
+      /* ===================== ARABIC ===================== */
+      .arabic-verse {
+        font-family: 'Scheherazade New', 'Traditional Arabic', serif;
+        font-size: 1.7rem;
+        color: #374151;
+        line-height: 1.6;
+        margin-bottom: 0.75rem;
+        letter-spacing: 0.02em;
+        direction: rtl;
+      }
+
+      /* ===================== SUBTITLE ===================== */
+      .subtitle {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 0.65rem;
+        font-weight: 400;
+        letter-spacing: 0.3em;
+        color: #6b7280;
+        text-transform: uppercase;
+        margin-bottom: 1.75rem;
+      }
+
+      /* ===================== PHOTO SECTION ===================== */
+      .photo-section {
+        position: relative;
+        margin-bottom: 2rem;
+      }
+
+      .floral-ring {
+        position: relative;
+        width: 240px;
+        height: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Decorative petals using CSS shapes */
+      .petal {
+        position: absolute;
+        border-radius: 50% 50% 50% 0;
+        background: linear-gradient(135deg, #d1d5db, #9ca3af);
+        opacity: 0.55;
+      }
+
+      .petal--1 { width: 28px; height: 18px; top: 6px; left: 50%; transform: translateX(-50%) rotate(-30deg); }
+      .petal--2 { width: 24px; height: 16px; top: 18px; right: 18px; transform: rotate(30deg); }
+      .petal--3 { width: 20px; height: 28px; right: 6px; top: 50%; transform: translateY(-50%) rotate(60deg); }
+      .petal--4 { width: 24px; height: 16px; bottom: 18px; right: 18px; transform: rotate(120deg); }
+      .petal--5 { width: 28px; height: 18px; bottom: 6px; left: 50%; transform: translateX(-50%) rotate(150deg); }
+      .petal--6 { width: 24px; height: 16px; bottom: 18px; left: 18px; transform: rotate(-150deg); }
+      .petal--7 { width: 20px; height: 28px; left: 6px; top: 50%; transform: translateY(-50%) rotate(-120deg); }
+      .petal--8 { width: 24px; height: 16px; top: 18px; left: 18px; transform: rotate(-60deg); }
+
+      /* Outer decorative ring */
+      .photo-frame-outer {
+        width: 192px;
+        height: 192px;
+        border-radius: 50%;
+        border: 3px solid #2d2d2d;
+        padding: 6px;
+        background: #f0efeb;
+        box-shadow:
+          0 0 0 1px rgba(0,0,0,0.06),
+          inset 0 0 0 1px rgba(255,255,255,0.8);
+        position: relative;
+        z-index: 2;
+      }
+
+      .photo-frame-inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #b0b0a8;
+      }
+
+      .photo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        filter: grayscale(40%) contrast(1.05);
+        display: block;
+      }
+
+      .photo-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9ca3af;
+      }
+
+      /* ===================== IDENTITY ===================== */
+      .identity-section {
+        margin-bottom: 1.5rem;
+        width: 100%;
+      }
+
+      .atas-wafatnya {
+        font-size: 0.6rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: #9ca3af;
+        margin-bottom: 0.6rem;
+      }
+
+      .person-name {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2.2rem;
+        font-weight: 600;
+        color: #1f2937;
+        line-height: 1.2;
+        margin-bottom: 0.75rem;
+      }
+
+      .divider {
+        width: 80px;
+        height: 1px;
+        background: linear-gradient(to right, transparent, #6b7280, transparent);
+        margin: 0 auto 0.75rem;
+      }
+
+      .life-years {
+        font-size: 0.8rem;
+        letter-spacing: 0.2em;
+        color: #6b7280;
+        font-weight: 300;
+      }
+
+      /* ===================== PRAYER ===================== */
+      .prayer-section {
+        padding: 1.25rem 1rem;
+        border-top: 1px solid rgba(107, 114, 128, 0.2);
+        border-bottom: 1px solid rgba(107, 114, 128, 0.2);
+        margin-bottom: 1.5rem;
+        width: 100%;
+      }
+
+      .prayer-text {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 0.95rem;
+        font-style: italic;
+        color: #4b5563;
+        line-height: 1.7;
+        font-weight: 300;
+      }
+
+      /* ===================== BACK LINK ===================== */
+      .back-link {
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        color: #9ca3af;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .back-link:hover {
+        color: #4b5563;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-width: 480px) {
+        .poster-card {
+          padding: 2.5rem 1.75rem 2rem;
+          max-width: 100%;
+        }
+        .arabic-verse { font-size: 1.4rem; }
+        .person-name { font-size: 1.8rem; }
+        .floral-ring { width: 200px; height: 200px; }
+        .photo-frame-outer { width: 160px; height: 160px; }
+      }
+    </style>
+  </body>
+</html>
