@@ -41,15 +41,52 @@ const deathYear = deathDate.getFullYear();
         <!-- Photo Frame with Floral Decoration -->
         <div class="photo-section">
           <div class="floral-ring">
-            <!-- Decorative petal elements -->
-            <div class="petal petal--1"></div>
-            <div class="petal petal--2"></div>
-            <div class="petal petal--3"></div>
-            <div class="petal petal--4"></div>
-            <div class="petal petal--5"></div>
-            <div class="petal petal--6"></div>
-            <div class="petal petal--7"></div>
-            <div class="petal petal--8"></div>
+            <!-- Wreath SVG -->
+            <div class="wreath-bg">
+              <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" class="wreath-svg">
+                <defs>
+                  <!-- Elegant elongated leaf -->
+                  <g id="leaf">
+                    <path d="M150,5 C170,30 160,70 150,95 C140,70 130,30 150,5 Z" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.2" />
+                    <path d="M150,5 L150,95" stroke="#9ca3af" stroke-width="1" />
+                  </g>
+                  <!-- Smaller secondary leaf -->
+                  <g id="leaf-small">
+                    <path d="M150,25 C162,40 156,70 150,85 C144,70 138,40 150,25 Z" fill="#e5e7eb" stroke="#d1d5db" stroke-width="1" />
+                  </g>
+                  <!-- Decorative berries & stems -->
+                  <g id="berries">
+                    <circle cx="150" cy="12" r="2.5" fill="#6b7280" />
+                    <circle cx="144" cy="22" r="2" fill="#9ca3af" />
+                    <circle cx="156" cy="22" r="2" fill="#9ca3af" />
+                    <path d="M150,12 L150,95 M144,22 L150,35 M156,22 L150,35" stroke="#d1d5db" stroke-width="0.8" fill="none" />
+                  </g>
+
+                  <!-- Composite branch -->
+                  <g id="wreath-branch">
+                    <use href="#berries" transform="rotate(7 150 150)" />
+                    <use href="#berries" transform="rotate(-7 150 150)" />
+                    <use href="#leaf-small" transform="rotate(15 150 150)" />
+                    <use href="#leaf-small" transform="rotate(-15 150 150)" />
+                    <use href="#leaf" />
+                  </g>
+                </defs>
+
+                <!-- Rotate branches to form a wreath -->
+                <use href="#wreath-branch" transform="rotate(0 150 150)" />
+                <use href="#wreath-branch" transform="rotate(30 150 150)" />
+                <use href="#wreath-branch" transform="rotate(60 150 150)" />
+                <use href="#wreath-branch" transform="rotate(90 150 150)" />
+                <use href="#wreath-branch" transform="rotate(120 150 150)" />
+                <use href="#wreath-branch" transform="rotate(150 150 150)" />
+                <use href="#wreath-branch" transform="rotate(180 150 150)" />
+                <use href="#wreath-branch" transform="rotate(210 150 150)" />
+                <use href="#wreath-branch" transform="rotate(240 150 150)" />
+                <use href="#wreath-branch" transform="rotate(270 150 150)" />
+                <use href="#wreath-branch" transform="rotate(300 150 150)" />
+                <use href="#wreath-branch" transform="rotate(330 150 150)" />
+              </svg>
+            </div>
 
             <!-- Inner circle photo frame -->
             <div class="photo-frame-outer">
@@ -246,22 +283,28 @@ const deathYear = deathDate.getFullYear();
         justify-content: center;
       }
 
-      /* Decorative petals using CSS shapes */
-      .petal {
+      .wreath-bg {
         position: absolute;
-        border-radius: 50% 50% 50% 0;
-        background: linear-gradient(135deg, #d1d5db, #9ca3af);
-        opacity: 0.55;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 320px;
+        height: 320px;
+        z-index: 1;
+        opacity: 0.9;
       }
 
-      .petal--1 { width: 28px; height: 18px; top: 6px; left: 50%; transform: translateX(-50%) rotate(-30deg); }
-      .petal--2 { width: 24px; height: 16px; top: 18px; right: 18px; transform: rotate(30deg); }
-      .petal--3 { width: 20px; height: 28px; right: 6px; top: 50%; transform: translateY(-50%) rotate(60deg); }
-      .petal--4 { width: 24px; height: 16px; bottom: 18px; right: 18px; transform: rotate(120deg); }
-      .petal--5 { width: 28px; height: 18px; bottom: 6px; left: 50%; transform: translateX(-50%) rotate(150deg); }
-      .petal--6 { width: 24px; height: 16px; bottom: 18px; left: 18px; transform: rotate(-150deg); }
-      .petal--7 { width: 20px; height: 28px; left: 6px; top: 50%; transform: translateY(-50%) rotate(-120deg); }
-      .petal--8 { width: 24px; height: 16px; top: 18px; left: 18px; transform: rotate(-60deg); }
+      .wreath-svg {
+        width: 100%;
+        height: 100%;
+        animation: spin-slow 180s linear infinite;
+        transform-origin: center center;
+      }
+
+      @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
 
       /* Outer decorative ring */
       .photo-frame-outer {
