@@ -16,6 +16,28 @@ interface Props {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const { title, description, image = FallbackImage } = Astro.props;
+
+// Helper function to get absolute image URL
+const getImageUrl = (img: ImageMetadata | string | URL) => {
+	if (img instanceof URL) {
+		return img.toString();
+	}
+	if (typeof img === 'string') {
+		// Jika string relatif, jadikan absolute
+		if (img.startsWith('/')) {
+			return new URL(img, Astro.site).toString();
+		}
+		return img;
+	}
+	// Jika ImageMetadata
+	const imageUrl = img.src;
+	if (imageUrl.startsWith('/')) {
+		return new URL(imageUrl, Astro.site).toString();
+	}
+	return imageUrl;
+};
+
+const imageUrl = getImageUrl(image);
 ---
 
 <!-- Global Metadata -->
@@ -44,14 +66,18 @@ const { title, description, image = FallbackImage } = Astro.props;
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image.src, Astro.url)} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content={SITE_TITLE} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
+<meta property="twitter:url" content={canonicalURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image.src, Astro.url)} />
+<meta property="twitter:image" content={imageUrl} />
+<meta property="twitter:image:alt" content={title} />
