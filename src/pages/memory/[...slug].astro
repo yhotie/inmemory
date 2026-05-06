@@ -1,0 +1,21 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import MemoryPost from '../../layouts/MemoryPost.astro';
+
+export async function getStaticPaths() {
+  const memories = await getCollection('memory');
+  return memories.map((memory) => ({
+    params: { slug: memory.id },
+    props: memory,
+  }));
+}
+
+type Props = CollectionEntry<'memory'>;
+
+const memory = Astro.props;
+const { Content } = await render(memory);
+---
+
+<MemoryPost {...memory.data}>
+  <Content />
+</MemoryPost>
