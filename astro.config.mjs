@@ -5,10 +5,12 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 
+import partytown from '@astrojs/partytown';
+
 // https://astro.build/config
 export default defineConfig({
     site: 'https://inmemory.yhotie.com',
-    integrations: [mdx(), sitemap()],
+    integrations: [mdx(), sitemap(), partytown()],
 
     fonts: [
         {
