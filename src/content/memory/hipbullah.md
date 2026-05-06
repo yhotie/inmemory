@@ -3,7 +3,7 @@ name: "Hipbullah"
 description: "Seorang ayahanda yang penuh kasih, sosok yang sangat penyabar, bijaksana, dan menjadi teladan dalam kehidupan keluarga."
 birthDate: "1950-01-01"
 deathDate: "2026-05-06"
-heroImage: "../../assets/hipbullah.png"
+heroImage: "../../assets/hipbullah.jpg"
 ---
 
 Hipbullah adalah sosok ayahanda yang dikenal penuh kasih sayang, kesabaran, dan ketulusan hati. Dalam kesehariannya, beliau selalu menjadi tempat bersandar bagi keluarga, memberikan nasihat dengan lembut, serta menghadirkan ketenangan di setiap keadaan.
