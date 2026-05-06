@@ -27,14 +27,26 @@ const getImageUrl = (img: ImageMetadata | string | URL) => {
 		if (img.startsWith('/')) {
 			return new URL(img, Astro.site).toString();
 		}
-		return img;
+		// Jika sudah URL lengkap
+		try {
+			new URL(img);
+			return img;
+		} catch {
+			return new URL(img, Astro.site).toString();
+		}
 	}
 	// Jika ImageMetadata
 	const imageUrl = img.src;
+	// Cek apakah url sudah absolute
+	if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+		return imageUrl;
+	}
+	// Jika sudah relative path (starst with /)
 	if (imageUrl.startsWith('/')) {
 		return new URL(imageUrl, Astro.site).toString();
 	}
-	return imageUrl;
+	// Fallback: buat relative dari site root
+	return new URL(imageUrl, Astro.site).toString();
 };
 
 const imageUrl = getImageUrl(image);
