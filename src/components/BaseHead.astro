@@ -50,6 +50,7 @@ const getImageUrl = (img: ImageMetadata | string | URL) => {
 };
 
 const imageUrl = getImageUrl(image);
+const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
 ---
 
 <!-- Global Metadata -->
@@ -93,3 +94,19 @@ const imageUrl = getImageUrl(image);
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={imageUrl} />
 <meta property="twitter:image:alt" content={title} />
+
+<!-- Google Analytics (GA4) via Partytown -->
+<script type="text/partytown">
+{`(function(){
+  const GA_ID = '${GA_ID}';
+  if(!GA_ID) return;
+  var s = document.createElement('script');
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  s.async = true;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);} 
+  gtag('js', new Date());
+  gtag('config', GA_ID);
+})();`}
+</script>
