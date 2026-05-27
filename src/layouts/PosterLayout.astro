@@ -85,10 +85,79 @@ const deathYear = deathDate.getFullYear();
           </p>
         </div>
 
+        <div class="action-section no-export">
+          <button id="download-btn" class="download-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Simpan Gambar
+          </button>
+        </div>
+
         <!-- Back Link -->
-        <a href="/memory" class="back-link">← Kembali ke daftar kenangan</a>
+        <a href="/memory" class="back-link no-export">← Kembali ke daftar kenangan</a>
       </div>
     </div>
+
+    <script>
+      import { toPng } from 'html-to-image';
+
+      const downloadBtn = document.getElementById('download-btn');
+      const posterCard = document.querySelector('.poster-card') as HTMLElement;
+
+      if (downloadBtn && posterCard) {
+        downloadBtn.addEventListener('click', async () => {
+          try {
+            // Feedback to user
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = 'Memproses...';
+            downloadBtn.setAttribute('disabled', 'true');
+
+            // Hide non-export elements
+            const noExportElements = document.querySelectorAll('.no-export');
+            noExportElements.forEach(el => (el as HTMLElement).style.visibility = 'hidden');
+
+            // Wait a bit to ensure fonts and styles are applied
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            const dataUrl = await toPng(posterCard, {
+              quality: 1,
+              pixelRatio: 2, // High resolution
+              backgroundColor: '#f9f9f7', // Match card background
+              style: {
+                borderRadius: '0', // Optional: remove border radius for clean edge
+                boxShadow: 'none'  // Optional: remove shadow for clean image
+              }
+            });
+
+            // Restore visibility
+            noExportElements.forEach(el => (el as HTMLElement).style.visibility = 'visible');
+            downloadBtn.innerHTML = originalText;
+            downloadBtn.removeAttribute('disabled');
+
+            // Download trigger
+            const link = document.createElement('a');
+            const name = posterCard.querySelector('.person-name')?.textContent || 'poster';
+            link.download = `Poster-${name.replace(/\s+/g, '-')}.png`;
+            link.href = dataUrl;
+            link.click();
+          } catch (error) {
+            console.error('Error generating image:', error);
+            alert('Gagal mengambil gambar. Silakan coba lagi.');
+            
+            const downloadBtn = document.getElementById('download-btn');
+            if (downloadBtn) {
+              downloadBtn.innerHTML = 'Simpan Gambar';
+              downloadBtn.removeAttribute('disabled');
+              const noExportElements = document.querySelectorAll('.no-export');
+              noExportElements.forEach(el => (el as HTMLElement).style.visibility = 'visible');
+            }
+          }
+        });
+      }
+    </script>
 
     <style>
       * {
@@ -105,6 +174,40 @@ const deathYear = deathDate.getFullYear();
         justify-content: center;
         font-family: 'Cormorant Garamond', Georgia, serif;
         padding: 2rem 1rem;
+      }
+
+      /* ===================== ACTION SECTION ===================== */
+      .action-section {
+        margin-top: 1rem;
+        margin-bottom: 1.5rem;
+        width: 100%;
+      }
+
+      .download-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.75rem;
+        background-color: #2d2d2d;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      .download-button:hover {
+        background-color: #4b5563;
+      }
+
+      .download-button:disabled {
+        background-color: #9ca3af;
+        cursor: not-allowed;
       }
 
       /* ===================== POSTER PAGE ===================== */
