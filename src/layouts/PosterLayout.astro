@@ -87,12 +87,7 @@ const deathYear = deathDate.getFullYear();
 
         <div class="action-section no-export">
           <button id="download-btn" class="download-button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            Simpan Gambar
+            UNDUH GAMBAR
           </button>
         </div>
 
@@ -111,8 +106,8 @@ const deathYear = deathDate.getFullYear();
         downloadBtn.addEventListener('click', async () => {
           try {
             // Feedback to user
-            const originalText = downloadBtn.innerHTML;
-            downloadBtn.innerHTML = 'Memproses...';
+            const originalText = downloadBtn.innerText;
+            downloadBtn.innerText = 'MEMPROSES...';
             downloadBtn.setAttribute('disabled', 'true');
 
             // Hide non-export elements
@@ -127,14 +122,14 @@ const deathYear = deathDate.getFullYear();
               pixelRatio: 2, // High resolution
               backgroundColor: '#f9f9f7', // Match card background
               style: {
-                borderRadius: '0', // Optional: remove border radius for clean edge
-                boxShadow: 'none'  // Optional: remove shadow for clean image
+                borderRadius: '0', 
+                boxShadow: 'none'  
               }
             });
 
             // Restore visibility
             noExportElements.forEach(el => (el as HTMLElement).style.visibility = 'visible');
-            downloadBtn.innerHTML = originalText;
+            downloadBtn.innerText = originalText;
             downloadBtn.removeAttribute('disabled');
 
             // Download trigger
@@ -149,7 +144,7 @@ const deathYear = deathDate.getFullYear();
             
             const downloadBtn = document.getElementById('download-btn');
             if (downloadBtn) {
-              downloadBtn.innerHTML = 'Simpan Gambar';
+              downloadBtn.innerText = 'UNDUH GAMBAR';
               downloadBtn.removeAttribute('disabled');
               const noExportElements = document.querySelectorAll('.no-export');
               noExportElements.forEach(el => (el as HTMLElement).style.visibility = 'visible');
@@ -181,32 +176,32 @@ const deathYear = deathDate.getFullYear();
         margin-top: 1rem;
         margin-bottom: 1.5rem;
         width: 100%;
+        display: flex;
+        justify-content: center;
       }
 
       .download-button {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        width: 100%;
-        padding: 0.75rem;
-        background-color: #2d2d2d;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        font-family: 'Inter', sans-serif;
-        font-size: 0.85rem;
-        font-weight: 500;
+        background: transparent;
+        border: 1px solid rgba(107, 114, 128, 0.3);
+        color: #6b7280;
+        padding: 0.6rem 1.5rem;
+        font-family: 'Cormorant Garamond', serif;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        font-size: 0.75rem;
+        border-radius: 2px;
         cursor: pointer;
-        transition: background-color 0.2s;
+        transition: all 0.3s ease;
       }
 
       .download-button:hover {
-        background-color: #4b5563;
+        background: rgba(107, 114, 128, 0.05);
+        color: #374151;
+        border-color: rgba(107, 114, 128, 0.6);
       }
 
       .download-button:disabled {
-        background-color: #9ca3af;
+        opacity: 0.5;
         cursor: not-allowed;
       }
 
