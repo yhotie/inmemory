@@ -21,5 +21,10 @@
     "html-to-image": "^1.11.13",
     "sharp": "^0.34.3",
     "tailwindcss": "^4.2.4"
+  },
+  "devDependencies": {
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/playfair-display": "^6.0.1",
+    "satori": "^0.67.1"
   }
 }

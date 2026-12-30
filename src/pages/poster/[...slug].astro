@@ -15,4 +15,4 @@ type Props = CollectionEntry<'memory'>;
 const memory = Astro.props;
 ---
 
-<PosterLayout {...memory.data} />
+<PosterLayout {...memory.data} ogImage={`/og/${memory.id}.png`} />

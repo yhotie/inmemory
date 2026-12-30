@@ -10,12 +10,14 @@ import { Font } from 'astro:assets';
 interface Props {
 	title: string;
 	description: string;
-	image?: ImageMetadata;
+	image?: ImageMetadata | string;
+	imageWidth?: number;
+	imageHeight?: number;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image = FallbackImage } = Astro.props;
+const { title, description, image = FallbackImage, imageWidth, imageHeight } = Astro.props;
 
 // Helper function to get absolute image URL
 const getImageUrl = (img: ImageMetadata | string | URL) => {
@@ -50,6 +52,16 @@ const getImageUrl = (img: ImageMetadata | string | URL) => {
 };
 
 const imageUrl = getImageUrl(image);
+const ogWidth = imageWidth ?? (typeof image === 'object' && 'width' in image ? image.width : 1200);
+const ogHeight = imageHeight ?? (typeof image === 'object' && 'height' in image ? image.height : 630);
+const getImageType = (url: string) => {
+	const pathname = url.split('?')[0].toLowerCase();
+	if (pathname.endsWith('.png')) return 'image/png';
+	if (pathname.endsWith('.webp')) return 'image/webp';
+	if (pathname.endsWith('.gif')) return 'image/gif';
+	return 'image/jpeg';
+};
+const ogImageType = getImageType(imageUrl);
 const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
 ---
 
@@ -83,8 +95,10 @@ const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={imageUrl} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content={ogImageType} />
+<meta property="og:image:width" content={String(ogWidth)} />
+<meta property="og:image:height" content={String(ogHeight)} />
+<meta property="og:image:alt" content={title} />
 <meta property="og:site_name" content={SITE_TITLE} />
 
 <!-- Twitter -->
