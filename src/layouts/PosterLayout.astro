@@ -29,126 +29,130 @@ const deathYear = deathDate.getFullYear();
       <!-- Background decorative flowers left-center -->
       <div class="deco deco--left-center"></div>
 
-      <div class="poster-card">
+      <div class="poster-stage">
+        <div id="poster-card" class="poster-card">
 
-        <!-- Arabic Calligraphy -->
-        <div class="arabic-verse">
-          إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ
-        </div>
+          <!-- Arabic Calligraphy -->
+          <div class="arabic-verse">
+            إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ
+          </div>
 
-        <!-- Subtitle -->
-        <p class="subtitle">TURUT BERDUKA CITA</p>
+          <!-- Subtitle -->
+          <p class="subtitle">TURUT BERDUKA CITA</p>
 
-        <!-- Photo Frame with Floral Decoration -->
-        <div class="photo-section">
-          <div class="floral-ring">
-            <!-- Wreath WebP Image -->
-            <div class="wreath-bg">
-              <Image src={floralWreath} alt="Floral Decoration" width={320} height={320} class="wreath-img" />
-            </div>
+          <!-- Photo Frame with Floral Decoration -->
+          <div class="photo-section">
+            <div class="floral-ring">
+              <!-- Wreath WebP Image -->
+              <div class="wreath-bg">
+                <Image src={floralWreath} alt="Floral Decoration" width={320} height={320} loading="eager" class="wreath-img" />
+              </div>
 
-            <!-- Inner circle photo frame -->
-            <div class="photo-frame-outer">
-              <div class="photo-frame-inner">
-                {heroImage ? (
-                  <Image
-                    src={heroImage}
-                    alt={`Foto ${name}`}
-                    width={220}
-                    height={280}
-                    class="photo-img"
-                  />
-                ) : (
-                  <div class="photo-placeholder">
-                    <svg viewBox="0 0 24 24" fill="currentColor" width="60" height="60">
-                      <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
-                    </svg>
-                  </div>
-                )}
+              <!-- Inner circle photo frame -->
+              <div class="photo-frame-outer">
+                <div class="photo-frame-inner">
+                  {heroImage ? (
+                    <Image
+                      src={heroImage}
+                      alt={`Foto ${name}`}
+                      width={220}
+                      height={280}
+                      loading="eager"
+                      class="photo-img"
+                    />
+                  ) : (
+                    <div class="photo-placeholder">
+                      <svg viewBox="0 0 24 24" fill="currentColor" width="60" height="60">
+                        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                      </svg>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
+
+          <!-- Name & Years -->
+          <div class="identity-section">
+            <p class="atas-wafatnya">ATAS WAFATNYA :</p>
+            <h1 class="person-name">{name}</h1>
+            <div class="divider"></div>
+            <p class="life-years">{birthYear} - {deathYear}</p>
+          </div>
+
+          <!-- Prayer / Doa -->
+          <div class="prayer-section">
+            <p class="prayer-text">
+              Semoga amal ibadahnya di terima oleh Allah SWT, dan keluarga yang ditinggalkan diberi ketabahan.
+            </p>
+          </div>
         </div>
 
-        <!-- Name & Years -->
-        <div class="identity-section">
-          <p class="atas-wafatnya">ATAS WAFATNYA :</p>
-          <h1 class="person-name">{name}</h1>
-          <div class="divider"></div>
-          <p class="life-years">{birthYear} - {deathYear}</p>
-        </div>
-
-        <!-- Prayer / Doa -->
-        <div class="prayer-section">
-          <p class="prayer-text">
-            Semoga amal ibadahnya di terima oleh Allah SWT, dan keluarga yang ditinggalkan diberi ketabahan.
-          </p>
-        </div>
-
-        <div class="action-section no-export">
-          <button id="download-btn" class="download-button">
+        <!-- External Controls (outside exported poster canvas) -->
+        <div class="poster-controls">
+          <button id="download-btn" type="button" class="download-button">
             UNDUH GAMBAR
           </button>
+          <a href="/memory" class="back-link">← Kembali ke daftar kenangan</a>
         </div>
-
-        <!-- Back Link -->
-        <a href="/memory" class="back-link no-export">← Kembali ke daftar kenangan</a>
       </div>
     </div>
 
     <script>
       import { toPng } from 'html-to-image';
 
-      const downloadBtn = document.getElementById('download-btn');
-      const posterCard = document.querySelector('.poster-card') as HTMLElement;
+      const downloadBtn = document.getElementById('download-btn') as HTMLButtonElement | null;
+      const posterCard = document.getElementById('poster-card') as HTMLElement | null;
 
       if (downloadBtn && posterCard) {
         downloadBtn.addEventListener('click', async () => {
+          const originalText = downloadBtn.textContent?.trim() || 'UNDUH GAMBAR';
+          downloadBtn.textContent = 'MEMPROSES...';
+          downloadBtn.disabled = true;
+          downloadBtn.setAttribute('aria-busy', 'true');
+
           try {
-            // Feedback to user
-            const originalText = downloadBtn.innerText;
-            downloadBtn.innerText = 'MEMPROSES...';
-            downloadBtn.setAttribute('disabled', 'true');
+            // Ensure webfonts and poster images are ready before capturing
+            if ('fonts' in document) {
+              await document.fonts.ready;
+            }
 
-            // Hide non-export elements
-            const noExportElements = document.querySelectorAll('.no-export');
-            noExportElements.forEach(el => (el as HTMLElement).style.visibility = 'hidden');
-
-            // Wait a bit to ensure fonts and styles are applied
-            await new Promise(resolve => setTimeout(resolve, 500));
+            const images = Array.from(posterCard.querySelectorAll('img'));
+            await Promise.all(
+              images.map((img) => {
+                if (img.complete) {
+                  return Promise.resolve();
+                }
+                img.loading = 'eager';
+                return new Promise<void>((resolve) => {
+                  img.addEventListener('load', () => resolve(), { once: true });
+                  img.addEventListener('error', () => resolve(), { once: true });
+                });
+              })
+            );
 
             const dataUrl = await toPng(posterCard, {
               quality: 1,
               pixelRatio: 2, // High resolution
               backgroundColor: '#f9f9f7', // Match card background
               style: {
-                borderRadius: '0', 
-                boxShadow: 'none'  
-              }
+                borderRadius: '0',
+                boxShadow: 'none',
+              },
             });
 
-            // Restore visibility
-            noExportElements.forEach(el => (el as HTMLElement).style.visibility = 'visible');
-            downloadBtn.innerText = originalText;
-            downloadBtn.removeAttribute('disabled');
-
-            // Download trigger
             const link = document.createElement('a');
-            const name = posterCard.querySelector('.person-name')?.textContent || 'poster';
+            const name = posterCard.querySelector('.person-name')?.textContent?.trim() || 'poster';
             link.download = `Poster-${name.replace(/\s+/g, '-')}.png`;
             link.href = dataUrl;
             link.click();
           } catch (error) {
             console.error('Error generating image:', error);
             alert('Gagal mengambil gambar. Silakan coba lagi.');
-            
-            const downloadBtn = document.getElementById('download-btn');
-            if (downloadBtn) {
-              downloadBtn.innerText = 'UNDUH GAMBAR';
-              downloadBtn.removeAttribute('disabled');
-              const noExportElements = document.querySelectorAll('.no-export');
-              noExportElements.forEach(el => (el as HTMLElement).style.visibility = 'visible');
-            }
+          } finally {
+            downloadBtn.textContent = originalText;
+            downloadBtn.disabled = false;
+            downloadBtn.removeAttribute('aria-busy');
           }
         });
       }
@@ -171,38 +175,53 @@ const deathYear = deathDate.getFullYear();
         padding: 2rem 1rem;
       }
 
-      /* ===================== ACTION SECTION ===================== */
-      .action-section {
-        margin-top: 1rem;
-        margin-bottom: 1.5rem;
+      /* ===================== EXTERNAL CONTROLS ===================== */
+      .poster-stage {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 420px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .poster-controls {
         width: 100%;
         display: flex;
-        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
       }
 
       .download-button {
-        background: transparent;
-        border: 1px solid rgba(107, 114, 128, 0.3);
-        color: #6b7280;
-        padding: 0.6rem 1.5rem;
+        background: #f9f9f7;
+        border: 1px solid rgba(107, 114, 128, 0.35);
+        color: #374151;
+        padding: 0.7rem 1.75rem;
         font-family: 'Cormorant Garamond', serif;
         text-transform: uppercase;
         letter-spacing: 0.2em;
         font-size: 0.75rem;
         border-radius: 2px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: all 0.25s ease;
       }
 
-      .download-button:hover {
-        background: rgba(107, 114, 128, 0.05);
-        color: #374151;
-        border-color: rgba(107, 114, 128, 0.6);
+      .download-button:hover:not(:disabled) {
+        background: #ffffff;
+        color: #1f2937;
+        border-color: rgba(55, 65, 81, 0.55);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
       }
 
       .download-button:disabled {
-        opacity: 0.5;
+        opacity: 0.6;
         cursor: not-allowed;
+        transform: none;
       }
 
       /* ===================== POSTER PAGE ===================== */
@@ -264,9 +283,8 @@ const deathYear = deathDate.getFullYear();
         z-index: 1;
         background: #f9f9f7;
         width: 100%;
-        max-width: 420px;
         border-radius: 4px;
-        padding: 3rem 2.5rem 2.5rem;
+        padding: 3rem 2.5rem;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -447,7 +465,6 @@ const deathYear = deathDate.getFullYear();
         padding: 1.25rem 1rem;
         border-top: 1px solid rgba(107, 114, 128, 0.2);
         border-bottom: 1px solid rgba(107, 114, 128, 0.2);
-        margin-bottom: 1.5rem;
         width: 100%;
       }
 
@@ -462,21 +479,23 @@ const deathYear = deathDate.getFullYear();
 
       /* ===================== BACK LINK ===================== */
       .back-link {
-        font-size: 0.7rem;
+        font-size: 0.75rem;
         letter-spacing: 0.1em;
-        color: #9ca3af;
+        color: #6b7280;
         text-decoration: none;
         transition: color 0.2s;
       }
       .back-link:hover {
-        color: #4b5563;
+        color: #1f2937;
       }
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-width: 480px) {
-        .poster-card {
-          padding: 2.5rem 1.75rem 2rem;
+        .poster-stage {
           max-width: 100%;
+        }
+        .poster-card {
+          padding: 2.5rem 1.75rem;
         }
         .arabic-verse { font-size: 1.4rem; }
         .person-name { font-size: 1.8rem; }
