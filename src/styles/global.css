@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource/playfair-display/600.css";
+@import "@fontsource/playfair-display/latin-600.css";
 
 @theme {
   --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;

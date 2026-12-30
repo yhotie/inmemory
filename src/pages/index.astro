@@ -145,7 +145,7 @@ const featuredPosterMemory = latestMemories[0];
         {latestMemories.length > 0 ? (
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
             {latestMemories.map((memory) => (
-              <MemoryCard memory={memory} />
+              <MemoryCard memory={memory} headingTag="h3" />
             ))}
           </div>
         ) : (
@@ -238,7 +238,7 @@ const featuredPosterMemory = latestMemories[0];
             <div class="lg:col-span-5">
               <a
                 href="/poster"
-                aria-label="Lihat koleksi poster duka cita siap unduh dalam format PNG"
+                aria-label="Buka Koleksi Poster Duka Cita siap unduh format PNG"
                 class="group block rounded-2xl bg-stone-100 p-4 sm:p-5 border border-stone-200/90 hover:border-stone-300 hover:shadow-md transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
               >
                 <div class="rounded-lg bg-[#f9f9f7] border border-stone-300/70 p-6 sm:p-7 text-center shadow-xs">
