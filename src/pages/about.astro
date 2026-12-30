@@ -19,7 +19,11 @@ const envEmail =
     : '';
 
 const rawWhatsapp = envWhatsapp || CONTACT_WHATSAPP;
-const whatsappDigits = rawWhatsapp.replace(/\D/g, '') || CONTACT_WHATSAPP;
+const sanitizedDigits = rawWhatsapp.replace(/\D/g, '');
+const normalizedDigits = sanitizedDigits.startsWith('0')
+  ? `62${sanitizedDigits.slice(1)}`
+  : sanitizedDigits;
+const whatsappDigits = normalizedDigits || CONTACT_WHATSAPP;
 const whatsappDisplay =
   whatsappDigits === CONTACT_WHATSAPP
     ? CONTACT_WHATSAPP_DISPLAY
@@ -35,17 +39,17 @@ const submissionTemplate = [
   '',
   '1. Nama lengkap (dan panggilan jika ada): ',
   '2. Tanggal lahir & wafat (boleh perkiraan tahun saja): ',
-  '3. Kisah singkat & doa yang ingin disampaikan: ',
-  '4. Foto terbaik yang jelas & sopan (opsional — mohon lampirkan): ',
-  '5. Nama pengirim & hubungan dengan almarhum/almarhumah: ',
-  '6. Konfirmasi persetujuan keluarga inti: Ya, atas sepengetahuan/persetujuan keluarga inti.',
+  '3. Foto terbaik yang jelas & sopan (opsional — mohon lampirkan): ',
+  '4. Kisah singkat & doa yang ingin disampaikan: ',
+  '5. Nama pengirim, hubungan dengan almarhum/almarhumah, & konfirmasi persetujuan keluarga inti (Ya/Belum): ',
   '',
   'Terima kasih.',
 ].join('\n');
 
 const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(submissionTemplate)}`;
 const emailSubject = 'Pengajuan Halaman Kenangan — In Memory';
-const emailUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(submissionTemplate)}`;
+const emailBody = submissionTemplate.replace(/\n/g, '\r\n');
+const emailUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
 ---
 
 <!doctype html>
@@ -286,7 +290,7 @@ const emailUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(emailSubje
                 href={`https://wa.me/${whatsappDigits}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="font-medium text-stone-800 underline underline-offset-2 hover:text-stone-950 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-100"
+                class="whitespace-nowrap font-medium text-stone-800 underline underline-offset-2 hover:text-stone-950 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-100"
               >{whatsappDisplay}</a>
               atau Email
               <a
