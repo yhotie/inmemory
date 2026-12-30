@@ -1,12 +1,77 @@
 ---
+import { SITE_TITLE } from '../consts';
+
 const today = new Date();
 ---
 
-<footer class="border-t border-stone-100 bg-white mt-16">
-  <div class="max-w-5xl mx-auto px-6 py-10 text-center">
-    <p class="text-stone-400 text-sm">
-      &copy; {today.getFullYear()} In Memory. Dibuat dengan penuh cinta untuk mengenang mereka yang telah pergi.
-    </p>
-    <p class="text-stone-300 text-xs mt-2 italic">"Mereka yang kita cintai tidak pernah benar-benar pergi, selama kita mengingatnya."</p>
+<footer class="mt-auto border-t border-stone-200/90 bg-white">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 pb-8 border-b border-stone-200/70">
+      <div class="space-y-1.5">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 font-serif font-semibold text-base text-stone-900 hover:text-stone-700 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
+        >
+          <svg
+            aria-hidden="true"
+            class="w-4 h-4 text-stone-600 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              d="M12 3.5c-2.6 2.8-4 5.3-4 7.7a4 4 0 008 0c0-2.4-1.4-4.9-4-7.7z"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              d="M12 15.2V20.5M8.5 18.5c1.1-1 2.2-1.5 3.5-1.5s2.4.5 3.5 1.5M6 20.5h12"
+            />
+          </svg>
+          <span>{SITE_TITLE}</span>
+        </a>
+        <p class="font-serif text-sm text-stone-600 max-w-md leading-relaxed">
+          “Mereka yang kita cintai tidak pernah benar-benar pergi, selama kisah dan doa untuknya terus kita jaga.”
+        </p>
+      </div>
+
+      <nav aria-label="Navigasi footer" class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <a
+          href="/"
+          class="inline-flex items-center min-h-11 px-2.5 text-sm text-stone-600 hover:text-stone-900 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
+        >
+          Beranda
+        </a>
+        <a
+          href="/memory"
+          class="inline-flex items-center min-h-11 px-2.5 text-sm text-stone-600 hover:text-stone-900 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
+        >
+          Kenangan
+        </a>
+        <a
+          href="/poster"
+          class="inline-flex items-center min-h-11 px-2.5 text-sm text-stone-600 hover:text-stone-900 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
+        >
+          Poster Duka Cita
+        </a>
+        <a
+          href="/about"
+          class="inline-flex items-center min-h-11 px-2.5 text-sm text-stone-600 hover:text-stone-900 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
+        >
+          Tentang
+        </a>
+      </nav>
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-stone-500">
+      <p>
+        &copy; {today.getFullYear()} {SITE_TITLE}. Dibuat dengan penuh penghormatan untuk mengenang mereka yang telah berpulang.
+      </p>
+      <p>Semoga amal ibadah mereka diterima di sisi-Nya.</p>
+    </div>
   </div>
 </footer>
