@@ -4,9 +4,11 @@ import type { CollectionEntry } from 'astro:content';
 import floralWreath from '../assets/floral_wreath.webp';
 import BaseHead from '../components/BaseHead.astro';
 
-type Props = CollectionEntry<'memory'>['data'];
+type Props = CollectionEntry<'memory'>['data'] & {
+  ogImage?: string;
+};
 
-const { name, description, birthDate, deathDate, heroImage } = Astro.props;
+const { name, description, birthDate, deathDate, heroImage, ogImage } = Astro.props;
 
 const birthYear = birthDate.getFullYear();
 const deathYear = deathDate.getFullYear();
@@ -15,7 +17,13 @@ const deathYear = deathDate.getFullYear();
 <!doctype html>
 <html lang="id">
   <head>
-    <BaseHead title={`Turut Berduka Cita — ${name}`} description={description} image={heroImage} />
+    <BaseHead
+      title={`Turut Berduka Cita — ${name}`}
+      description={description}
+      image={ogImage ?? heroImage}
+      imageWidth={ogImage ? 1200 : undefined}
+      imageHeight={ogImage ? 630 : undefined}
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
