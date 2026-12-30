@@ -2,7 +2,50 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE } from '../consts';
+import {
+  CONTACT_EMAIL,
+  CONTACT_WHATSAPP,
+  CONTACT_WHATSAPP_DISPLAY,
+  SITE_TITLE,
+} from '../consts';
+
+const envWhatsapp =
+  typeof import.meta.env.PUBLIC_CONTACT_WHATSAPP === 'string'
+    ? import.meta.env.PUBLIC_CONTACT_WHATSAPP.trim()
+    : '';
+const envEmail =
+  typeof import.meta.env.PUBLIC_CONTACT_EMAIL === 'string'
+    ? import.meta.env.PUBLIC_CONTACT_EMAIL.trim()
+    : '';
+
+const rawWhatsapp = envWhatsapp || CONTACT_WHATSAPP;
+const whatsappDigits = rawWhatsapp.replace(/\D/g, '') || CONTACT_WHATSAPP;
+const whatsappDisplay =
+  whatsappDigits === CONTACT_WHATSAPP
+    ? CONTACT_WHATSAPP_DISPLAY
+    : rawWhatsapp.startsWith('+')
+      ? rawWhatsapp
+      : `+${whatsappDigits}`;
+const contactEmail = envEmail || CONTACT_EMAIL;
+
+const submissionTemplate = [
+  "Assalamu'alaikum / Salam sejahtera,",
+  '',
+  'Saya ingin mengajukan/memperbarui halaman kenangan di In Memory:',
+  '',
+  '1. Nama lengkap (dan panggilan jika ada): ',
+  '2. Tanggal lahir & wafat (boleh perkiraan tahun saja): ',
+  '3. Kisah singkat & doa yang ingin disampaikan: ',
+  '4. Foto terbaik yang jelas & sopan (opsional — mohon lampirkan): ',
+  '5. Nama pengirim & hubungan dengan almarhum/almarhumah: ',
+  '6. Konfirmasi persetujuan keluarga inti: Ya, atas sepengetahuan/persetujuan keluarga inti.',
+  '',
+  'Terima kasih.',
+].join('\n');
+
+const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(submissionTemplate)}`;
+const emailSubject = 'Pengajuan Halaman Kenangan — In Memory';
+const emailUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(submissionTemplate)}`;
 ---
 
 <!doctype html>
@@ -42,7 +85,7 @@ import { SITE_TITLE } from '../consts';
             Ketika seseorang yang kita cintai berpulang, kenangan tentang mereka sering kali tersebar di berbagai percakapan singkat dan linimasa media sosial yang cepat tenggelam. Padahal, setiap kehidupan menyimpan jejak kebaikan, keteladanan, dan kasih sayang yang layak dijaga dalam satu tempat yang tenang.
           </p>
           <p class="text-base text-stone-600 leading-relaxed">
-            In Memory dibangun sebagai arsip kenangan keluarga dan kerabat—bebas dari keramaian notifikasi, tanpa hitungan reaksi sosial, dan dirancang semata-mata agar siapa pun dapat singgah sejenak untuk membaca kisah mereka serta mengirimkan doa.
+            In Memory terbuka untuk umum secara gratis dan dikurasi secara manual sebagai ruang arsip kenangan bagi siapa pun yang ingin menjaga kisah hidup, doa, serta poster duka cita bagi orang-orang tercinta—bebas dari keramaian notifikasi, tanpa hitungan reaksi sosial, dan dirancang semata-mata agar keluarga serta kerabat dapat singgah sejenak untuk membaca kisah mereka dan mengirimkan doa.
           </p>
         </section>
 
@@ -103,6 +146,157 @@ import { SITE_TITLE } from '../consts';
           </div>
         </section>
 
+        <section id="ajukan-kenangan" class="pt-10 border-t border-stone-200/80 scroll-mt-24 space-y-6">
+          <div class="space-y-3">
+            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-stone-900">
+              Ajukan atau Perbarui Kenangan
+            </h2>
+            <p class="text-base text-stone-600 leading-relaxed">
+              In Memory terbuka untuk masyarakat umum, gratis, dan dikurasi secara manual bagi siapa pun yang ingin membuat halaman kenangan dan poster duka cita bagi orang tercinta, maupun memperbarui halaman yang sudah tayang.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-stone-200/80 p-6 sm:p-7 space-y-4">
+            <h3 class="font-serif text-lg sm:text-xl font-semibold text-stone-900">
+              Yang Perlu Disiapkan
+            </h3>
+            <ol class="space-y-3 text-sm sm:text-base text-stone-600 leading-relaxed list-decimal list-outside pl-5">
+              <li>
+                <span class="font-medium text-stone-800">Nama lengkap</span> beserta nama panggilan (jika ada).
+              </li>
+              <li>
+                <span class="font-medium text-stone-800">Tanggal lahir dan wafat</span> — boleh berupa perkiraan tahun saja, terutama untuk generasi sepuh.
+              </li>
+              <li>
+                <span class="font-medium text-stone-800">Foto terbaik yang jelas dan sopan</span> <span class="italic">(opsional)</span>.
+              </li>
+              <li>
+                <span class="font-medium text-stone-800">Kisah singkat dan doa</span> yang ingin dibagikan untuk mengenang almarhum atau almarhumah.
+              </li>
+              <li>
+                <span class="font-medium text-stone-800">Konfirmasi persetujuan keluarga inti</span> atas penayangan halaman kenangan.
+              </li>
+            </ol>
+          </div>
+
+          <div
+            data-submission-actions
+            data-submission-template={submissionTemplate}
+            class="space-y-3"
+          >
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-full bg-stone-800 hover:bg-stone-900 text-stone-50 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="w-4 h-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"
+                  />
+                </svg>
+                <span>Ajukan via WhatsApp</span>
+              </a>
+
+              <a
+                href={emailUrl}
+                class="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="w-4 h-4 text-stone-700 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    d="M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    d="M3 7l9 6 9-6"
+                  />
+                </svg>
+                <span>Ajukan via Email</span>
+              </a>
+
+              <button
+                type="button"
+                data-copy-template
+                class="inline-flex items-center justify-center gap-2 min-h-12 px-6 py-3 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="w-4 h-4 text-stone-700 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"
+                  />
+                  <rect
+                    x="9"
+                    y="3"
+                    width="6"
+                    height="4"
+                    rx="1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.75"
+                  />
+                </svg>
+                <span>Salin Format Pengajuan</span>
+              </button>
+            </div>
+
+            <p
+              data-copy-status
+              role="status"
+              aria-live="polite"
+              class="text-xs text-stone-600 min-h-[1.25rem]"
+            ></p>
+          </div>
+
+          <div class="rounded-2xl bg-stone-100/80 border border-stone-200/80 p-5 sm:p-6 space-y-2">
+            <h3 class="font-serif text-base sm:text-lg font-semibold text-stone-900">
+              Privasi, Kurasi &amp; Hak Keluarga
+            </h3>
+            <p class="text-sm text-stone-600 leading-relaxed">
+              Setiap pengajuan akan ditinjau secara manual sebelum ditayangkan demi menjaga kehormatan dan ketenangan ruang ini. Keluarga inti berhak meminta perbaikan data, pembaruan foto, atau penghapusan halaman kapan saja melalui WhatsApp
+              <a
+                href={`https://wa.me/${whatsappDigits}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-stone-800 underline underline-offset-2 hover:text-stone-950 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-100"
+              >{whatsappDisplay}</a>
+              atau Email
+              <a
+                href={`mailto:${contactEmail}`}
+                class="font-medium text-stone-800 underline underline-offset-2 hover:text-stone-950 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-100"
+              >{contactEmail}</a>.
+            </p>
+          </div>
+        </section>
+
         <section class="pt-10 border-t border-stone-200/80 text-center space-y-6">
           <blockquote class="font-serif text-xl sm:text-2xl font-semibold text-stone-800 leading-relaxed">
             “Karena setiap nama berhak untuk diingat, dan setiap kisah kebaikan layak terus hidup dalam doa.”
@@ -137,5 +331,80 @@ import { SITE_TITLE } from '../consts';
     </main>
 
     <Footer />
+
+    <script>
+      const copyTextFallback = (text: string): boolean => {
+        const previousActiveElement =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '0';
+        textarea.style.left = '0';
+        textarea.style.opacity = '0';
+        textarea.style.pointerEvents = 'none';
+        document.body.appendChild(textarea);
+        textarea.focus({ preventScroll: true });
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        } finally {
+          document.body.removeChild(textarea);
+          if (previousActiveElement && previousActiveElement.isConnected) {
+            previousActiveElement.focus({ preventScroll: true });
+          }
+        }
+        return copied;
+      };
+
+      document.querySelectorAll<HTMLElement>('[data-submission-actions]').forEach((container) => {
+        if (container.dataset.submissionBound === 'true') return;
+        container.dataset.submissionBound = 'true';
+
+        const template = container.dataset.submissionTemplate || '';
+        const copyBtn = container.querySelector<HTMLButtonElement>('[data-copy-template]');
+        const statusEl = container.querySelector<HTMLElement>('[data-copy-status]');
+
+        let statusTimer: number | undefined;
+        const setStatus = (message: string) => {
+          if (!statusEl) return;
+          if (statusTimer !== undefined) {
+            window.clearTimeout(statusTimer);
+          }
+          statusEl.textContent = message;
+          statusTimer = window.setTimeout(() => {
+            statusEl.textContent = '';
+          }, 4500);
+        };
+
+        if (copyBtn && template) {
+          copyBtn.addEventListener('click', async () => {
+            try {
+              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(template);
+                setStatus('Format pengajuan berhasil disalin. Silakan tempelkan di WhatsApp atau email.');
+                return;
+              }
+              if (copyTextFallback(template)) {
+                setStatus('Format pengajuan berhasil disalin. Silakan tempelkan di WhatsApp atau email.');
+              } else {
+                setStatus('Gagal menyalin format. Silakan gunakan tombol WhatsApp atau Email.');
+              }
+            } catch {
+              if (copyTextFallback(template)) {
+                setStatus('Format pengajuan berhasil disalin. Silakan tempelkan di WhatsApp atau email.');
+              } else {
+                setStatus('Gagal menyalin format. Silakan gunakan tombol WhatsApp atau Email.');
+              }
+            }
+          });
+        }
+      });
+    </script>
   </body>
 </html>
