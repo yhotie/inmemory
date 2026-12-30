@@ -220,8 +220,8 @@ export async function generateMemoryOgPng(input: OgMemoryInput): Promise<Buffer>
 		createCircularPortrait(input.heroImagePath),
 	]);
 
-	const birthYear = input.birthDate.getFullYear();
-	const deathYear = input.deathDate.getFullYear();
+	const birthYear = input.birthDate.getUTCFullYear();
+	const deathYear = input.deathDate.getUTCFullYear();
 	const nameFontSize = getNameFontSize(input.name);
 
 	const textSvg = await satori(
