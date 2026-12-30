@@ -390,6 +390,12 @@ const deathYear = deathDate.getFullYear();
         to { transform: rotate(360deg); }
       }
 
+      @media (prefers-reduced-motion: reduce) {
+        .wreath-img {
+          animation: none;
+        }
+      }
+
       /* Outer decorative ring */
       .photo-frame-outer {
         width: 192px;

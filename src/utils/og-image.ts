@@ -9,6 +9,8 @@ const HEIGHT = 630;
 const PHOTO_SIZE = 276;
 const FRAME_SIZE = 300;
 const WREATH_SIZE = 440;
+const HOME_WREATH_SIZE = 500;
+const HOME_WREATH_OPACITY = 0.2;
 
 // Left portrait column center inside the 1200x630 canvas
 const PORTRAIT_CENTER_X = 286;
@@ -19,6 +21,12 @@ const TEXT_BOX_LEFT = 516;
 const TEXT_BOX_TOP = 55;
 const TEXT_BOX_WIDTH = 610;
 const TEXT_BOX_HEIGHT = 520;
+
+// Centered typography block bounds for the homepage brand OG card inside inner frame (44..1156 x 44..586)
+const HOME_TEXT_BOX_LEFT = 80;
+const HOME_TEXT_BOX_TOP = 60;
+const HOME_TEXT_BOX_WIDTH = 1040;
+const HOME_TEXT_BOX_HEIGHT = 510;
 
 export interface OgMemoryInput {
 	name: string;
@@ -36,6 +44,7 @@ interface LoadedFonts {
 
 let cachedFonts: Promise<LoadedFonts> | null = null;
 let cachedWreath: Promise<Buffer> | null = null;
+let cachedHomeWreath: Promise<Buffer> | null = null;
 let cachedBaseCard: Promise<Buffer> | null = null;
 let cachedFrame: Promise<Buffer> | null = null;
 
@@ -86,6 +95,30 @@ function loadWreath(): Promise<Buffer> {
 			.toBuffer();
 	}
 	return cachedWreath;
+}
+
+function loadHomeWreath(): Promise<Buffer> {
+	if (!cachedHomeWreath) {
+		const wreathPath = path.join(process.cwd(), 'src/assets/floral_wreath.webp');
+		const alphaMask = Buffer.from([255, 255, 255, Math.round(255 * HOME_WREATH_OPACITY)]);
+		cachedHomeWreath = sharp(wreathPath)
+			.resize(HOME_WREATH_SIZE, HOME_WREATH_SIZE, {
+				fit: 'contain',
+				background: { r: 0, g: 0, b: 0, alpha: 0 },
+			})
+			.ensureAlpha()
+			.composite([
+				{
+					input: alphaMask,
+					raw: { width: 1, height: 1, channels: 4 },
+					tile: true,
+					blend: 'dest-in',
+				},
+			])
+			.png()
+			.toBuffer();
+	}
+	return cachedHomeWreath;
 }
 
 function loadBaseCard(): Promise<Buffer> {
@@ -373,6 +406,215 @@ export async function generateMemoryOgPng(input: OgMemoryInput): Promise<Buffer>
 				input: textLayer,
 				left: TEXT_BOX_LEFT,
 				top: TEXT_BOX_TOP,
+			},
+		])
+		.png({ compressionLevel: 9 })
+		.toBuffer();
+}
+
+export async function generateHomeOgPng(): Promise<Buffer> {
+	const [fonts, baseCard, wreathBuffer] = await Promise.all([
+		loadFonts(),
+		loadBaseCard(),
+		loadHomeWreath(),
+	]);
+
+	const textSvg = await satori(
+		{
+			type: 'div',
+			props: {
+				style: {
+					width: `${HOME_TEXT_BOX_WIDTH}px`,
+					height: `${HOME_TEXT_BOX_HEIGHT}px`,
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center',
+					justifyContent: 'center',
+					textAlign: 'center',
+					paddingLeft: '24px',
+					paddingRight: '24px',
+				},
+				children: [
+					{
+						type: 'div',
+						props: {
+							style: {
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								marginBottom: '22px',
+							},
+							children: [
+								{
+									type: 'div',
+									props: {
+										style: {
+											width: '48px',
+											height: '1px',
+											backgroundColor: 'rgba(107, 114, 128, 0.45)',
+											display: 'flex',
+										},
+									},
+								},
+								{
+									type: 'div',
+									props: {
+										style: {
+											width: '6px',
+											height: '6px',
+											backgroundColor: '#9ca3af',
+											transform: 'rotate(45deg)',
+											marginLeft: '14px',
+											marginRight: '14px',
+											display: 'flex',
+										},
+									},
+								},
+								{
+									type: 'div',
+									props: {
+										style: {
+											width: '48px',
+											height: '1px',
+											backgroundColor: 'rgba(107, 114, 128, 0.45)',
+											display: 'flex',
+										},
+									},
+								},
+							],
+						},
+					},
+					{
+						type: 'div',
+						props: {
+							style: {
+								fontFamily: 'Playfair Display',
+								fontWeight: 600,
+								fontSize: '78px',
+								lineHeight: 1.1,
+								letterSpacing: '0.02em',
+								color: '#1f2937',
+								marginBottom: '18px',
+								display: 'flex',
+								justifyContent: 'center',
+							},
+							children: 'In Memory',
+						},
+					},
+					{
+						type: 'div',
+						props: {
+							style: {
+								width: '140px',
+								height: '1px',
+								backgroundImage:
+									'linear-gradient(to right, transparent, #6b7280, transparent)',
+								marginBottom: '20px',
+								display: 'flex',
+							},
+						},
+					},
+					{
+						type: 'div',
+						props: {
+							style: {
+								fontFamily: 'Cormorant Garamond',
+								fontWeight: 600,
+								fontSize: '28px',
+								letterSpacing: '0.12em',
+								color: '#4b5563',
+								marginBottom: '28px',
+								display: 'flex',
+								justifyContent: 'center',
+							},
+							children: 'Ruang Kenangan & Poster Duka Cita',
+						},
+					},
+					{
+						type: 'div',
+						props: {
+							style: {
+								width: '620px',
+								borderTop: '1px solid rgba(107, 114, 128, 0.22)',
+								borderBottom: '1px solid rgba(107, 114, 128, 0.22)',
+								padding: '18px 20px',
+								fontFamily: 'Cormorant Garamond',
+								fontWeight: 400,
+								fontStyle: 'italic',
+								fontSize: '24px',
+								lineHeight: 1.5,
+								color: '#4b5563',
+								display: 'flex',
+								justifyContent: 'center',
+								marginBottom: '30px',
+							},
+							children:
+								'Sebuah ruang untuk mengenang mereka yang telah pergi, menjaga kenangan agar tetap hidup selamanya.',
+						},
+					},
+					{
+						type: 'div',
+						props: {
+							style: {
+								fontFamily: 'Cormorant Garamond',
+								fontWeight: 600,
+								fontSize: '18px',
+								letterSpacing: '0.24em',
+								color: '#6b7280',
+								display: 'flex',
+								justifyContent: 'center',
+							},
+							children: 'inmemory.yhotie.com',
+						},
+					},
+				],
+			},
+		},
+		{
+			width: HOME_TEXT_BOX_WIDTH,
+			height: HOME_TEXT_BOX_HEIGHT,
+			fonts: [
+				{
+					name: 'Playfair Display',
+					data: fonts.playfairSemiBold,
+					weight: 600,
+					style: 'normal',
+				},
+				{
+					name: 'Cormorant Garamond',
+					data: fonts.cormorantRegular,
+					weight: 400,
+					style: 'normal',
+				},
+				{
+					name: 'Cormorant Garamond',
+					data: fonts.cormorantSemiBold,
+					weight: 600,
+					style: 'normal',
+				},
+				{
+					name: 'Cormorant Garamond',
+					data: fonts.cormorantItalic,
+					weight: 400,
+					style: 'italic',
+				},
+			],
+		},
+	);
+
+	const textLayer = await sharp(Buffer.from(textSvg)).png().toBuffer();
+
+	return sharp(baseCard)
+		.composite([
+			{
+				input: wreathBuffer,
+				left: Math.round((WIDTH - HOME_WREATH_SIZE) / 2),
+				top: Math.round((HEIGHT - HOME_WREATH_SIZE) / 2),
+			},
+			{
+				input: textLayer,
+				left: HOME_TEXT_BOX_LEFT,
+				top: HOME_TEXT_BOX_TOP,
 			},
 		])
 		.png({ compressionLevel: 9 })
