@@ -1,0 +1,220 @@
+---
+interface Props {
+  name: string;
+  title?: string;
+  url?: string;
+  variant?: 'default' | 'compact';
+}
+
+const {
+  name,
+  title,
+  url,
+  variant = 'default',
+} = Astro.props;
+
+const canonicalUrl = url ?? new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
+const shareTitle = title ?? `Mengenang ${name} — In Memory`;
+const condolenceText = `Innalillahi wa inna ilaihi raji'un. Mengenang ${name}. Semoga amal ibadahnya diterima oleh Allah SWT dan keluarga yang ditinggalkan diberi ketabahan.`;
+const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${condolenceText}\n\n${canonicalUrl}`)}`;
+
+const isCompact = variant === 'compact';
+
+const buttonClass = isCompact
+  ? 'inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 py-2 rounded-full bg-white/95 hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs font-medium tracking-normal transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2'
+  : 'inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50';
+---
+
+<div
+  data-share-actions
+  data-share-url={canonicalUrl}
+  data-share-title={shareTitle}
+  data-share-text={condolenceText}
+  class:list={[
+    'font-sans',
+    isCompact ? 'w-full text-center' : 'w-full text-center',
+  ]}
+>
+  {!isCompact && (
+    <p class="text-xs font-medium uppercase tracking-[0.18em] text-stone-600 mb-3">
+      Bagikan Kenangan
+    </p>
+  )}
+
+  <div class:list={['flex flex-wrap items-center justify-center', isCompact ? 'gap-2' : 'gap-2.5']}>
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class={buttonClass}
+    >
+      <svg
+        aria-hidden="true"
+        class={isCompact ? 'w-3.5 h-3.5 text-stone-700 shrink-0' : 'w-4 h-4 text-stone-700 shrink-0'}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"
+        />
+      </svg>
+      <span>{isCompact ? 'WhatsApp' : 'Bagikan via WhatsApp'}</span>
+    </a>
+
+    <button
+      type="button"
+      data-copy-link
+      class={buttonClass}
+    >
+      <svg
+        aria-hidden="true"
+        class={isCompact ? 'w-3.5 h-3.5 text-stone-700 shrink-0' : 'w-4 h-4 text-stone-700 shrink-0'}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"
+        />
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"
+        />
+      </svg>
+      <span>Salin Tautan</span>
+    </button>
+
+    <button
+      type="button"
+      data-native-share
+      hidden
+      class:list={['hidden', buttonClass.replace('inline-flex ', '')]}
+    >
+      <svg
+        aria-hidden="true"
+        class={isCompact ? 'w-3.5 h-3.5 text-stone-700 shrink-0' : 'w-4 h-4 text-stone-700 shrink-0'}
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v13"
+        />
+      </svg>
+      <span>Bagikan</span>
+    </button>
+  </div>
+
+  <p
+    data-share-status
+    role="status"
+    aria-live="polite"
+    class:list={[
+      'text-xs text-stone-600 transition-opacity',
+      isCompact ? 'mt-1.5 min-h-[1rem]' : 'mt-2.5 min-h-[1.25rem]',
+    ]}
+  ></p>
+</div>
+
+<script>
+  const copyTextFallback = (text: string): boolean => {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.pointerEvents = 'none';
+    document.body.appendChild(textarea);
+    textarea.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    } finally {
+      document.body.removeChild(textarea);
+    }
+    return copied;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-share-actions]').forEach((container) => {
+    if (container.dataset.shareBound === 'true') return;
+    container.dataset.shareBound = 'true';
+
+    const shareUrl = container.dataset.shareUrl || window.location.href;
+    const shareTitle = container.dataset.shareTitle || document.title;
+    const shareText = container.dataset.shareText || '';
+
+    const copyBtn = container.querySelector<HTMLButtonElement>('[data-copy-link]');
+    const nativeShareBtn = container.querySelector<HTMLButtonElement>('[data-native-share]');
+    const statusEl = container.querySelector<HTMLElement>('[data-share-status]');
+
+    let statusTimer: number | undefined;
+    const setStatus = (message: string) => {
+      if (!statusEl) return;
+      if (statusTimer !== undefined) {
+        window.clearTimeout(statusTimer);
+      }
+      statusEl.textContent = message;
+      statusTimer = window.setTimeout(() => {
+        statusEl.textContent = '';
+      }, 3500);
+    };
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(shareUrl);
+            setStatus('Tautan berhasil disalin.');
+            return;
+          }
+          if (copyTextFallback(shareUrl)) {
+            setStatus('Tautan berhasil disalin.');
+          } else {
+            setStatus('Gagal menyalin tautan. Silakan salin dari bilah alamat.');
+          }
+        } catch {
+          if (copyTextFallback(shareUrl)) {
+            setStatus('Tautan berhasil disalin.');
+          } else {
+            setStatus('Gagal menyalin tautan. Silakan salin dari bilah alamat.');
+          }
+        }
+      });
+    }
+
+    if (nativeShareBtn && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      nativeShareBtn.hidden = false;
+      nativeShareBtn.classList.remove('hidden');
+      nativeShareBtn.classList.add('inline-flex');
+
+      nativeShareBtn.addEventListener('click', async () => {
+        try {
+          await navigator.share({
+            title: shareTitle,
+            text: shareText,
+            url: shareUrl,
+          });
+        } catch (error) {
+          if (error instanceof Error && error.name === 'AbortError') {
+            return;
+          }
+          setStatus('Gagal membuka menu berbagi.');
+        }
+      });
+    }
+  });
+</script>
