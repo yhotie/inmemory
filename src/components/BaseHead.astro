@@ -3,7 +3,6 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
-import FallbackImage from '../assets/blog-placeholder-1.jpg';
 import { SITE_TITLE } from '../consts';
 import { Font } from 'astro:assets';
 
@@ -17,7 +16,7 @@ interface Props {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image = FallbackImage, imageWidth, imageHeight } = Astro.props;
+const { title, description, image = '/og/home.png', imageWidth, imageHeight } = Astro.props;
 
 // Helper function to get absolute image URL
 const getImageUrl = (img: ImageMetadata | string | URL) => {
@@ -100,15 +99,20 @@ const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
 <meta property="og:image:height" content={String(ogHeight)} />
 <meta property="og:image:alt" content={title} />
 <meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content="id_ID" />
 
 <!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={imageUrl} />
-<meta property="twitter:image:alt" content={title} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={title} />
 
-<!-- Google Analytics (GA4) via Partytown -->
-<script type="text/partytown" src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} async></script>
-<script type="text/partytown" set:html={`window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);} \ngtag('js', new Date());\ngtag('config', '${GA_ID}');`}></script>
+{GA_ID && (
+	<>
+		<!-- Google Analytics (GA4) via Partytown -->
+		<script type="text/partytown" src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} async></script>
+		<script type="text/partytown" set:html={`window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${GA_ID}');`}></script>
+	</>
+)}
