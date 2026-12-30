@@ -12,11 +12,23 @@ interface Props {
 	image?: ImageMetadata | string;
 	imageWidth?: number;
 	imageHeight?: number;
+	ogType?: 'website' | 'profile' | 'article';
+	jsonLd?: Record<string, unknown>;
+	preloadAtkinson?: boolean;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const { title, description, image = '/og/home.png', imageWidth, imageHeight } = Astro.props;
+const {
+	title,
+	description,
+	image = '/og/home.png',
+	imageWidth,
+	imageHeight,
+	ogType = 'website',
+	jsonLd,
+	preloadAtkinson = true,
+} = Astro.props;
 
 // Helper function to get absolute image URL
 const getImageUrl = (img: ImageMetadata | string | URL) => {
@@ -61,7 +73,22 @@ const getImageType = (url: string) => {
 	return 'image/jpeg';
 };
 const ogImageType = getImageType(imageUrl);
-const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
+const GA_ID =
+	typeof import.meta.env.PUBLIC_GA_ID === 'string'
+		? import.meta.env.PUBLIC_GA_ID.trim()
+		: '';
+const resolvedJsonLd: Record<string, unknown> | undefined =
+	jsonLd ??
+	(Astro.url.pathname === '/'
+		? {
+				'@context': 'https://schema.org',
+				'@type': 'WebSite',
+				name: SITE_TITLE,
+				url: Astro.site?.toString() ?? 'https://inmemory.yhotie.com',
+				inLanguage: 'id-ID',
+				description,
+			}
+		: undefined);
 ---
 
 <!-- Global Metadata -->
@@ -78,18 +105,17 @@ const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
 />
 <meta name="generator" content={Astro.generator} />
 
-<Font cssVariable="--font-atkinson" preload />
+<Font cssVariable="--font-atkinson" preload={preloadAtkinson} />
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta name="title" content={title} />
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
+<meta property="og:type" content={ogType} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
@@ -108,6 +134,13 @@ const GA_ID = import.meta.env.PUBLIC_GA_ID ?? '';
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageUrl} />
 <meta name="twitter:image:alt" content={title} />
+
+{resolvedJsonLd && (
+	<script
+		type="application/ld+json"
+		set:html={JSON.stringify(resolvedJsonLd).replace(/</g, '\\u003c')}
+	/>
+)}
 
 {GA_ID && (
 	<>

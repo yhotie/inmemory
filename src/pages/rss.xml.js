@@ -10,11 +10,12 @@ export async function GET(context) {
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
 		site: context.site,
+		trailingSlash: false,
 		items: memories.map((entry) => ({
 			title: entry.data.name,
 			description: entry.data.description,
 			pubDate: entry.data.deathDate,
-			link: `/memory/${entry.id}/`,
+			link: `/memory/${entry.id}`,
 		})),
 	});
 }
