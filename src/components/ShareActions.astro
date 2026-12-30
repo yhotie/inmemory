@@ -21,8 +21,8 @@ const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${condolenceText}
 const isCompact = variant === 'compact';
 
 const buttonClass = isCompact
-  ? 'inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 py-2 rounded-full bg-white/95 hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs font-medium tracking-normal transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2'
-  : 'inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50';
+  ? 'inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 py-2 rounded-full bg-white/95 hover:bg-stone-100 text-stone-800 border border-stone-300 text-xs font-medium tracking-normal transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2'
+  : 'inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-sm font-medium transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50';
 ---
 
 <div
@@ -130,14 +130,20 @@ const buttonClass = isCompact
 
 <script>
   const copyTextFallback = (text: string): boolean => {
+    const previousActiveElement =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const textarea = document.createElement('textarea');
     textarea.value = text;
     textarea.setAttribute('readonly', '');
     textarea.style.position = 'fixed';
+    textarea.style.top = '0';
+    textarea.style.left = '0';
     textarea.style.opacity = '0';
     textarea.style.pointerEvents = 'none';
     document.body.appendChild(textarea);
+    textarea.focus({ preventScroll: true });
     textarea.select();
+    textarea.setSelectionRange(0, text.length);
     let copied = false;
     try {
       copied = document.execCommand('copy');
@@ -145,6 +151,9 @@ const buttonClass = isCompact
       copied = false;
     } finally {
       document.body.removeChild(textarea);
+      if (previousActiveElement && previousActiveElement.isConnected) {
+        previousActiveElement.focus({ preventScroll: true });
+      }
     }
     return copied;
   };
@@ -201,7 +210,13 @@ const buttonClass = isCompact
       nativeShareBtn.classList.remove('hidden');
       nativeShareBtn.classList.add('inline-flex');
 
+      let isSharing = false;
       nativeShareBtn.addEventListener('click', async () => {
+        if (isSharing || nativeShareBtn.disabled) return;
+        isSharing = true;
+        nativeShareBtn.disabled = true;
+        nativeShareBtn.setAttribute('aria-busy', 'true');
+
         try {
           await navigator.share({
             title: shareTitle,
@@ -209,10 +224,14 @@ const buttonClass = isCompact
             url: shareUrl,
           });
         } catch (error) {
-          if (error instanceof Error && error.name === 'AbortError') {
+          if ((error as { name?: string })?.name === 'AbortError') {
             return;
           }
           setStatus('Gagal membuka menu berbagi.');
+        } finally {
+          isSharing = false;
+          nativeShareBtn.disabled = false;
+          nativeShareBtn.removeAttribute('aria-busy');
         }
       });
     }

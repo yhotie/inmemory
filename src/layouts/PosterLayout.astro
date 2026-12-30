@@ -335,7 +335,7 @@ const photoHeight = heroImage
             });
             setStatus('Poster berhasil dibagikan.');
           } catch (error) {
-            if (error instanceof Error && error.name === 'AbortError') {
+            if ((error as { name?: string })?.name === 'AbortError') {
               setStatus('');
               return;
             }
@@ -349,12 +349,6 @@ const photoHeight = heroImage
     </script>
 
     <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
       [hidden] {
         display: none !important;
       }
@@ -366,7 +360,6 @@ const photoHeight = heroImage
         align-items: center;
         justify-content: center;
         font-family: 'Cormorant Garamond', Georgia, serif;
-        padding: 2rem 1rem;
       }
 
       /* ===================== EXTERNAL CONTROLS ===================== */
@@ -461,6 +454,7 @@ const photoHeight = heroImage
         justify-content: center;
         position: relative;
         width: 100%;
+        padding: 2rem 1rem;
       }
 
       /* Background decorative corners */
@@ -757,6 +751,7 @@ const photoHeight = heroImage
         .arabic-verse { font-size: 1.4rem; }
         .person-name { font-size: 1.8rem; }
         .floral-ring { width: 200px; height: 200px; }
+        .wreath-bg { width: 266px; height: 266px; }
         .photo-frame-outer { width: 160px; height: 160px; }
       }
     </style>
