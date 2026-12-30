@@ -1,18 +1,20 @@
 ---
-import { SITE_TITLE } from "../consts";
-import HeaderLink from "./HeaderLink.astro";
+import { SITE_TITLE } from '../consts';
+import HeaderLink from './HeaderLink.astro';
 ---
 
-<header
-  class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm border-b border-stone-100 shadow-sm"
->
-  <nav class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+<header class="sticky top-0 z-50 bg-stone-50/95 backdrop-blur-sm border-b border-stone-200/80">
+  <nav
+    aria-label="Navigasi utama"
+    class="max-w-5xl mx-auto px-4 sm:px-6 py-2 sm:py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
+  >
     <a
       href="/"
-      class="text-stone-800 font-semibold text-lg tracking-tight no-underline hover:text-stone-600 transition-colors flex items-center gap-2"
+      class="inline-flex items-center gap-2.5 min-h-11 pr-2 font-serif font-semibold text-lg text-stone-900 tracking-tight hover:text-stone-700 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
     >
       <svg
-        class="w-5 h-5 text-stone-400"
+        aria-hidden="true"
+        class="w-5 h-5 text-stone-600 shrink-0"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
@@ -21,21 +23,23 @@ import HeaderLink from "./HeaderLink.astro";
           stroke-linecap="round"
           stroke-linejoin="round"
           stroke-width="1.5"
-          d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"
-        ></path>
+          d="M12 3.5c-2.6 2.8-4 5.3-4 7.7a4 4 0 008 0c0-2.4-1.4-4.9-4-7.7z"
+        />
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          d="M12 15.2V20.5M8.5 18.5c1.1-1 2.2-1.5 3.5-1.5s2.4.5 3.5 1.5M6 20.5h12"
+        />
       </svg>
-      {SITE_TITLE}
+      <span>{SITE_TITLE}</span>
     </a>
-    <div class="flex items-center gap-6">
+
+    <div class="flex items-center gap-0.5 sm:gap-1.5">
       <HeaderLink href="/">Beranda</HeaderLink>
       <HeaderLink href="/memory">Kenangan</HeaderLink>
       <HeaderLink href="/poster">Poster</HeaderLink>
+      <HeaderLink href="/about">Tentang</HeaderLink>
     </div>
   </nav>
 </header>
-
-<style>
-  a {
-    text-decoration: none;
-  }
-</style>

@@ -1,8 +1,18 @@
 ---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import MemoryCard from '../components/MemoryCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const memories = (await getCollection('memory')).sort(
+  (a, b) => b.data.deathDate.valueOf() - a.data.deathDate.valueOf()
+);
+
+const latestMemories = memories.slice(0, 3);
+const featuredPosterMemory = latestMemories[0];
 ---
 
 <!doctype html>
@@ -10,85 +20,326 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
   <head>
     <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
   </head>
-  <body class="bg-stone-50 min-h-screen">
+  <body class="bg-stone-50 text-stone-700 min-h-screen flex flex-col">
     <Header />
 
-    <!-- Hero Section -->
-    <section class="relative overflow-hidden">
-      <div class="absolute inset-0 bg-gradient-to-b from-stone-100 to-stone-50"></div>
-      <!-- Subtle pattern overlay -->
-      <div class="absolute inset-0 opacity-30"
-        style="background-image: radial-gradient(circle at 1px 1px, #d6d3d1 1px, transparent 0); background-size: 32px 32px;">
-      </div>
-
-      <div class="relative max-w-4xl mx-auto px-6 py-28 text-center">
-        <!-- Ornament -->
-        <div class="flex items-center justify-center gap-3 mb-8">
-          <div class="h-px w-12 bg-stone-300"></div>
-          <svg class="w-5 h-5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
-          </svg>
-          <div class="h-px w-12 bg-stone-300"></div>
-        </div>
-
-        <h1 class="text-5xl md:text-7xl font-bold text-stone-800 mb-6 tracking-tight leading-tight">
-          In Memory
-        </h1>
-        <p class="text-lg md:text-xl text-stone-500 max-w-xl mx-auto leading-relaxed mb-10">
-          Sebuah ruang untuk mengenang mereka yang telah pergi.
-          Karena setiap kisah berhak untuk diingat, setiap nama berhak untuk tetap hidup.
-        </p>
-
-        <a
-          href="/memory"
-          class="inline-flex items-center gap-2 bg-stone-800 hover:bg-stone-700 text-white px-8 py-3.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 no-underline"
-        >
-          Lihat Semua Kenangan
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-          </svg>
-        </a>
-      </div>
-    </section>
-
-    <!-- About Section -->
-    <section class="max-w-3xl mx-auto px-6 py-20">
-      <div class="grid md:grid-cols-3 gap-10">
-        <div class="text-center p-6">
-          <div class="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-6 h-6 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+    <main class="flex-1">
+      <!-- Editorial Memorial Hero -->
+      <section class="relative border-b border-stone-200/80 bg-gradient-to-b from-stone-100/90 via-stone-50 to-stone-50">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28 text-center">
+          <!-- Minimal Memorial Emblem Divider -->
+          <div class="flex items-center justify-center gap-3.5 mb-7">
+            <span class="h-px w-10 sm:w-14 bg-stone-300" aria-hidden="true"></span>
+            <svg
+              aria-hidden="true"
+              class="w-5 h-5 text-stone-500"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 3.5c-2.6 2.8-4 5.3-4 7.7a4 4 0 008 0c0-2.4-1.4-4.9-4-7.7z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 15.2V20.5M8.5 18.5c1.1-1 2.2-1.5 3.5-1.5s2.4.5 3.5 1.5M6 20.5h12"
+              />
             </svg>
+            <span class="h-px w-10 sm:w-14 bg-stone-300" aria-hidden="true"></span>
           </div>
-          <h3 class="font-semibold text-stone-700 mb-2">Kisah Hidup</h3>
-          <p class="text-stone-400 text-sm leading-relaxed">Setiap orang memiliki cerita yang unik. Di sini, kisah mereka diabadikan.</p>
+
+          <p class="text-xs font-medium uppercase tracking-[0.22em] text-stone-600 mb-4">
+            Ruang Kenangan Digital
+          </p>
+
+          <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-semibold text-stone-900 tracking-tight leading-[1.15] mb-6">
+            Menjaga Setiap Kisah agar Tetap Hidup dalam Doa
+          </h1>
+
+          <p class="text-base sm:text-lg text-stone-600 max-w-2xl mx-auto leading-relaxed mb-10">
+            Sebuah ruang tenang untuk mengenang keluarga dan orang-orang tercinta yang telah berpulang.
+            Mengabadikan biografi, potret, serta poster duka cita yang khidmat untuk dibagikan dan dikenang sepanjang waktu.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3.5 sm:gap-4 max-w-md sm:max-w-none mx-auto">
+            <a
+              href="/memory"
+              class="inline-flex items-center justify-center gap-2 min-h-12 px-7 py-3 rounded-full bg-stone-800 hover:bg-stone-900 text-stone-50 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
+            >
+              Jelajahi Kenangan
+              <svg
+                aria-hidden="true"
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+
+            <a
+              href="/poster"
+              class="inline-flex items-center justify-center gap-2 min-h-12 px-7 py-3 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
+            >
+              Poster Duka Cita
+              <svg
+                aria-hidden="true"
+                class="w-4 h-4 text-stone-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  d="M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zm3 5h8m-8 4h8m-8 4h5"
+                />
+              </svg>
+            </a>
+          </div>
         </div>
-        <div class="text-center p-6">
-          <div class="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-6 h-6 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+      </section>
+
+      <!-- Live Latest Memories Section -->
+      <section aria-labelledby="mengenang-mereka-heading" class="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-2">
+              Kenangan Terbaru
+            </p>
+            <h2
+              id="mengenang-mereka-heading"
+              class="font-serif text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight"
+            >
+              Mengenang Mereka
+            </h2>
+            <p class="text-sm sm:text-base text-stone-600 mt-2.5 max-w-xl leading-relaxed">
+              Luangkan sejenak waktu untuk membaca perjalanan hidup mereka yang baru saja berpulang dan memanjatkan doa terbaik.
+            </p>
+          </div>
+
+          <a
+            href="/memory"
+            class="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-stone-700 hover:text-stone-950 transition-colors shrink-0 rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
+          >
+            Lihat Semua Kenangan
+            <svg
+              aria-hidden="true"
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
-          </div>
-          <h3 class="font-semibold text-stone-700 mb-2">Kenangan Foto</h3>
-          <p class="text-stone-400 text-sm leading-relaxed">Gambar menyimpan seribu kata. Wajah mereka tetap hadir di sini.</p>
+          </a>
         </div>
-        <div class="text-center p-6">
-          <div class="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-4">
-            <svg class="w-6 h-6 text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+
+        {latestMemories.length > 0 ? (
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
+            {latestMemories.map((memory) => (
+              <MemoryCard memory={memory} />
+            ))}
+          </div>
+        ) : (
+          <div class="rounded-2xl border border-stone-200 bg-white py-16 px-6 text-center">
+            <p class="text-stone-600 text-base">Belum ada kenangan yang ditambahkan.</p>
+          </div>
+        )}
+      </section>
+
+      <!-- Editorial Section: Kisah Kenangan & Poster Duka Cita -->
+      <section
+        aria-labelledby="kisah-dan-poster-heading"
+        class="border-t border-stone-200/80 bg-white"
+      >
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <div class="max-w-2xl mb-12 sm:mb-14">
+            <p class="text-xs font-medium uppercase tracking-[0.2em] text-stone-500 mb-2">
+              Dua Wujud Penghormatan
+            </p>
+            <h2
+              id="kisah-dan-poster-heading"
+              class="font-serif text-3xl sm:text-4xl font-semibold text-stone-900 tracking-tight mb-4"
+            >
+              Kisah Kenangan &amp; Poster Duka Cita
+            </h2>
+            <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
+              Setiap nama di In Memory dihadirkan dalam dua bentuk yang saling melengkapi: halaman biografi untuk dibaca kembali lintas waktu, dan poster duka cita yang siap diunduh untuk dibagikan kepada keluarga serta kerabat.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Editorial Explanation -->
+            <div class="lg:col-span-7 space-y-8">
+              <div class="pb-8 border-b border-stone-200/80">
+                <p class="text-xs font-medium uppercase tracking-[0.16em] text-stone-500 mb-2">
+                  01 &mdash; Biografi &amp; Arsip Keluarga
+                </p>
+                <h3 class="font-serif text-2xl font-semibold text-stone-900 mb-3">
+                  Halaman Kisah Kenangan
+                </h3>
+                <p class="text-sm sm:text-base text-stone-600 leading-relaxed mb-4">
+                  Menghimpun potret, tanggal lahir dan wafat, kisah hidup, keteladanan, serta untaian doa dalam tampilan baca yang tenang tanpa gangguan. Satu tautan abadi yang dapat dibuka kembali oleh keluarga, sahabat, dan generasi berikutnya kapan pun rindu datang.
+                </p>
+                <a
+                  href="/memory"
+                  class="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-stone-800 hover:text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-600 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
+                >
+                  Jelajahi halaman kenangan
+                  <svg
+                    aria-hidden="true"
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+
+              <div>
+                <p class="text-xs font-medium uppercase tracking-[0.16em] text-stone-500 mb-2">
+                  02 &mdash; Siap Bagikan &amp; Unduh PNG
+                </p>
+                <h3 class="font-serif text-2xl font-semibold text-stone-900 mb-3">
+                  Poster Duka Cita Siap Unduh
+                </h3>
+                <p class="text-sm sm:text-base text-stone-600 leading-relaxed mb-4">
+                  Dirancang secara khidmat dengan kaligrafi istirja, bingkai potret melingkar, nama lengkap, rentang usia, serta doa singkat. Setiap poster dapat langsung diunduh dalam format gambar PNG beresolusi tinggi untuk dibagikan melalui pesan keluarga atau disimpan sebagai arsip.
+                </p>
+                <a
+                  href="/poster"
+                  class="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-stone-800 hover:text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-600 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
+                >
+                  Lihat koleksi poster duka cita
+                  <svg
+                    aria-hidden="true"
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <!-- Refined Poster Preview Card linking to /poster -->
+            <div class="lg:col-span-5">
+              <a
+                href="/poster"
+                aria-label="Lihat koleksi poster duka cita siap unduh dalam format PNG"
+                class="group block rounded-2xl bg-stone-100 p-4 sm:p-5 border border-stone-200/90 hover:border-stone-300 hover:shadow-md transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2"
+              >
+                <div class="rounded-lg bg-[#f9f9f7] border border-stone-300/70 p-6 sm:p-7 text-center shadow-xs">
+                  <div class="border border-stone-200/90 rounded-sm px-4 py-6">
+                    <p
+                      dir="rtl"
+                      lang="ar"
+                      class="text-base sm:text-lg text-stone-700 mb-1.5 leading-relaxed"
+                    >
+                      إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ
+                    </p>
+                    <p class="text-[11px] font-medium uppercase tracking-[0.24em] text-stone-600 mb-5">
+                      Turut Berduka Cita
+                    </p>
+
+                    <!-- Circular Portrait Frame Preview -->
+                    <div class="mx-auto mb-5 w-24 h-24 rounded-full border-2 border-stone-800 p-1 bg-stone-100">
+                      <div class="w-full h-full rounded-full overflow-hidden bg-stone-200">
+                        {featuredPosterMemory?.data.heroImage ? (
+                          <Image
+                            src={featuredPosterMemory.data.heroImage}
+                            alt={`Pratinjau poster duka cita ${featuredPosterMemory.data.name}`}
+                            width={160}
+                            height={160}
+                            class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-500"
+                          />
+                        ) : (
+                          <div class="w-full h-full flex items-center justify-center text-stone-500">
+                            <svg aria-hidden="true" class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+                            </svg>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-stone-500 mb-1">
+                      Atas Wafatnya
+                    </p>
+                    <p class="font-serif text-xl font-semibold text-stone-900 mb-2">
+                      {featuredPosterMemory ? featuredPosterMemory.data.name : 'Almarhum / Almarhumah'}
+                    </p>
+                    <div class="w-12 h-px bg-stone-400 mx-auto mb-2" aria-hidden="true"></div>
+                    <p class="text-xs tracking-[0.18em] text-stone-600 mb-4">
+                      {featuredPosterMemory
+                        ? `${featuredPosterMemory.data.birthDate.getFullYear()} – ${featuredPosterMemory.data.deathDate.getFullYear()}`
+                        : '1950 – 2026'}
+                    </p>
+
+                    <p class="text-xs text-stone-600 leading-relaxed pt-3 border-t border-stone-200/80">
+                      Semoga amal ibadahnya diterima oleh Allah SWT dan keluarga diberi ketabahan.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-4 flex items-center justify-between px-1 text-xs font-medium text-stone-700 group-hover:text-stone-950 transition-colors">
+                  <span>Pratinjau Poster &middot; Format PNG</span>
+                  <span class="inline-flex items-center gap-1">
+                    Buka Koleksi
+                    <svg
+                      aria-hidden="true"
+                      class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiet Closing Epigraph -->
+      <section class="border-t border-stone-200/80 bg-stone-50">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-20 text-center">
+          <blockquote class="font-serif text-xl sm:text-2xl font-semibold text-stone-800 leading-relaxed mb-5">
+            “Cinta tidak berakhir ketika seseorang berpulang; ia menetap dalam doa, kebaikan, dan ingatan yang terus kita rawat.”
+          </blockquote>
+          <a
+            href="/about"
+            class="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 text-sm font-medium text-stone-600 hover:text-stone-900 transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
+          >
+            Tentang In Memory
+            <svg
+              aria-hidden="true"
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
-          </div>
-          <h3 class="font-semibold text-stone-700 mb-2">Rasa Cinta</h3>
-          <p class="text-stone-400 text-sm leading-relaxed">Cinta tidak berakhir dengan kematian. Ia terus hidup dalam ingatan kita.</p>
+          </a>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
     <Footer />
   </body>
 </html>
-
-<style>
-  a { text-decoration: none; }
-</style>
