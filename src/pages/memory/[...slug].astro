@@ -16,6 +16,6 @@ const memory = Astro.props;
 const { Content } = await render(memory);
 ---
 
-<MemoryPost {...memory.data} ogImage={`/og/${memory.id}.png`}>
+<MemoryPost {...memory.data} slug={memory.id} ogImage={`/og/${memory.id}.png`}>
   <Content />
 </MemoryPost>
