@@ -45,7 +45,7 @@ const deathYear = deathDate.getFullYear();
             <div class="floral-ring">
               <!-- Wreath WebP Image -->
               <div class="wreath-bg">
-                <Image src={floralWreath} alt="Floral Decoration" width={320} height={320} class="wreath-img" />
+                <Image src={floralWreath} alt="Floral Decoration" width={320} height={320} loading="eager" class="wreath-img" />
               </div>
 
               <!-- Inner circle photo frame -->
@@ -57,6 +57,7 @@ const deathYear = deathDate.getFullYear();
                       alt={`Foto ${name}`}
                       width={220}
                       height={280}
+                      loading="eager"
                       class="photo-img"
                     />
                   ) : (
@@ -118,14 +119,16 @@ const deathYear = deathDate.getFullYear();
 
             const images = Array.from(posterCard.querySelectorAll('img'));
             await Promise.all(
-              images.map((img) =>
-                img.complete
-                  ? Promise.resolve()
-                  : new Promise<void>((resolve) => {
-                      img.addEventListener('load', () => resolve(), { once: true });
-                      img.addEventListener('error', () => resolve(), { once: true });
-                    })
-              )
+              images.map((img) => {
+                if (img.complete) {
+                  return Promise.resolve();
+                }
+                img.loading = 'eager';
+                return new Promise<void>((resolve) => {
+                  img.addEventListener('load', () => resolve(), { once: true });
+                  img.addEventListener('error', () => resolve(), { once: true });
+                });
+              })
             );
 
             const dataUrl = await toPng(posterCard, {
@@ -207,7 +210,7 @@ const deathYear = deathDate.getFullYear();
         transition: all 0.25s ease;
       }
 
-      .download-button:hover {
+      .download-button:hover:not(:disabled) {
         background: #ffffff;
         color: #1f2937;
         border-color: rgba(55, 65, 81, 0.55);
