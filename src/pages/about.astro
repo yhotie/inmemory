@@ -337,7 +337,10 @@ const emailUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(emailSubje
     <Footer />
 
     <script>
-      const copyTextFallback = (text: string): boolean => {
+      const copyTextFallback = (
+        text: string,
+        focusTarget?: HTMLElement | null,
+      ): boolean => {
         const previousActiveElement =
           document.activeElement instanceof HTMLElement ? document.activeElement : null;
         const textarea = document.createElement('textarea');
@@ -359,8 +362,10 @@ const emailUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(emailSubje
           copied = false;
         } finally {
           document.body.removeChild(textarea);
-          if (previousActiveElement && previousActiveElement.isConnected) {
-            previousActiveElement.focus({ preventScroll: true });
+          const restoreTarget =
+            focusTarget && focusTarget.isConnected ? focusTarget : previousActiveElement;
+          if (restoreTarget && restoreTarget.isConnected) {
+            restoreTarget.focus({ preventScroll: true });
           }
         }
         return copied;
@@ -394,13 +399,13 @@ const emailUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(emailSubje
                 setStatus('Format pengajuan berhasil disalin. Silakan tempelkan di WhatsApp atau email.');
                 return;
               }
-              if (copyTextFallback(template)) {
+              if (copyTextFallback(template, copyBtn)) {
                 setStatus('Format pengajuan berhasil disalin. Silakan tempelkan di WhatsApp atau email.');
               } else {
                 setStatus('Gagal menyalin format. Silakan gunakan tombol WhatsApp atau Email.');
               }
             } catch {
-              if (copyTextFallback(template)) {
+              if (copyTextFallback(template, copyBtn)) {
                 setStatus('Format pengajuan berhasil disalin. Silakan tempelkan di WhatsApp atau email.');
               } else {
                 setStatus('Gagal menyalin format. Silakan gunakan tombol WhatsApp atau Email.');
