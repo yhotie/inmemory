@@ -3,14 +3,18 @@ import rss from '@astrojs/rss';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 export async function GET(context) {
-	const posts = await getCollection('blog');
+	const memories = (await getCollection('memory')).sort(
+		(a, b) => b.data.deathDate.valueOf() - a.data.deathDate.valueOf(),
+	);
 	return rss({
 		title: SITE_TITLE,
 		description: SITE_DESCRIPTION,
 		site: context.site,
-		items: posts.map((post) => ({
-			...post.data,
-			link: `/blog/${post.id}/`,
+		items: memories.map((entry) => ({
+			title: entry.data.name,
+			description: entry.data.description,
+			pubDate: entry.data.deathDate,
+			link: `/memory/${entry.id}/`,
 		})),
 	});
 }

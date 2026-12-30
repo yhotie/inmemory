@@ -1,63 +1,80 @@
-# Astro Starter Kit: Blog
+# In Memory — Ruang Kenangan & Poster Duka Cita
 
-```sh
-pnpm create astro@latest -- --template blog
-```
+**In Memory** ([inmemory.yhotie.com](https://inmemory.yhotie.com)) adalah situs statis berbasis [Astro](https://astro.build) dan Tailwind CSS sebagai ruang digital untuk mengenang orang-orang terkasih yang telah berpulang, sekaligus menyediakan halaman poster duka cita dan gambar Open Graph secara otomatis untuk setiap entri kenangan.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Fitur Utama
 
-Features:
+- **Halaman Kenangan (`/memory/`)** — Arsip dan halaman biografi/doa untuk setiap almarhum/almarhumah berbasis Astro Content Collections (`.md` / `.mdx`).
+- **Poster Duka Cita (`/poster/`)** — Tampilan poster khusus yang dapat diunduh sebagai gambar menggunakan `html-to-image`.
+- **Open Graph Dinamis (`/og/`)** — Pembuatan gambar pratinjau media sosial secara otomatis pada saat build menggunakan `satori` dan `sharp`.
+- **SEO, Sitemap & RSS** — Mendukung metadata kanonis, sitemap (`@astrojs/sitemap`), dan feed RSS (`/rss.xml`).
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Struktur Direktori
 
 ```text
-├── public/
+├── public/                        # Aset statis publik
 ├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
+│   ├── assets/                    # Foto kenangan, ornamen, dan font lokal
+│   ├── components/                # Komponen UI (BaseHead, Header, Footer, MemoryCard, dll.)
+│   ├── content/
+│   │   └── memory/                # Entri kenangan dalam format .md / .mdx
+│   ├── layouts/
+│   │   ├── MemoryPost.astro       # Layout halaman detail kenangan
+│   │   └── PosterLayout.astro     # Layout halaman poster duka cita
+│   ├── pages/
+│   │   ├── index.astro            # Beranda
+│   │   ├── about.astro            # Halaman tentang
+│   │   ├── 404.astro              # Halaman tidak ditemukan (noindex)
+│   │   ├── rss.xml.js             # RSS feed
+│   │   ├── memory/                # Daftar (/memory) dan detail (/memory/[...slug]) kenangan
+│   │   ├── poster/                # Daftar (/poster) dan detail (/poster/[...slug]) poster duka cita
+│   │   └── og/                    # Endpoint pembuatan gambar OG (/og/home.png, /og/[...slug].png)
+│   ├── styles/                    # Stylesheet global Tailwind CSS
+│   ├── utils/                     # Utilitas pembantu (generator OG image)
+│   ├── consts.ts                  # Judul dan deskripsi situs
+│   └── content.config.ts          # Definisi skema Content Collection `memory`
 ├── astro.config.mjs
-├── README.md
 ├── package.json
 └── tsconfig.json
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Menambahkan Entri Kenangan Baru
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+1. (Opsional) Simpan foto almarhum/almarhumah di `src/assets/` (misalnya `src/assets/nama-tokoh.webp`).
+2. Buat file Markdown (`.md`) atau MDX (`.mdx`) baru di `src/content/memory/` dengan nama file sebagai slug URL, misalnya `src/content/memory/nama-tokoh.md`.
+3. Isi frontmatter sesuai skema pada `src/content.config.ts`:
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+| Field | Tipe | Wajib | Keterangan |
+| :--- | :--- | :---: | :--- |
+| `name` | `string` | Ya | Nama lengkap almarhum/almarhumah |
+| `description` | `string` | Ya | Ringkasan singkat atau deskripsi untuk kartu dan metadata |
+| `birthDate` | `date` (`YYYY-MM-DD`) | Ya | Tanggal lahir (dikonversi dengan `z.coerce.date()`) |
+| `deathDate` | `date` (`YYYY-MM-DD`) | Ya | Tanggal wafat (dikonversi dengan `z.coerce.date()`) |
+| `heroImage` | `image()` (path relatif) | Tidak | Foto utama yang direferensikan relatif terhadap file Markdown |
 
-Any static assets, like images, can be placed in the `public/` directory.
+Contoh entri `src/content/memory/contoh-kenangan.md`:
 
-## 🧞 Commands
+```markdown
+---
+name: "Nama Lengkap"
+description: "Ringkasan singkat sosok yang dikenang."
+birthDate: "1970-01-15"
+deathDate: "2026-03-10"
+heroImage: "../../assets/contoh-foto.webp"
+---
 
-All commands are run from the root of the project, from a terminal:
+Tuliskan kisah, kenangan, dan doa untuk almarhum/almarhumah di sini.
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+Setelah file ditambahkan, halaman detail kenangan (`/memory/<slug>`), halaman poster (`/poster/<slug>`), dan gambar OG (`/og/<slug>.png`) akan dibuat secara otomatis.
 
-## 👀 Want to learn more?
+## Perintah Pengembangan
 
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Proyek ini menggunakan `pnpm` (Node.js `24.x`):
 
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+| Perintah | Deskripsi |
+| :--- | :--- |
+| `pnpm install` | Memasang seluruh dependensi proyek |
+| `pnpm dev` | Menjalankan server pengembangan lokal di `http://localhost:4321` |
+| `pnpm build` | Membangun situs produksi statis ke direktori `./dist/` |
+| `pnpm preview` | Menjalankan pratinjau hasil build `./dist/` secara lokal |
