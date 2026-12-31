@@ -1,0 +1,124 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ArchiveSearch from './ArchiveSearch.astro';
+import BaseHead from './BaseHead.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import MemoryCard from './MemoryCard.astro';
+import Pagination from './Pagination.astro';
+
+interface Props {
+  memories: CollectionEntry<'memory'>[];
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  prevUrl?: string;
+  nextUrl?: string;
+  indexVersion: string;
+}
+
+const {
+  memories,
+  currentPage,
+  totalPages,
+  totalItems,
+  prevUrl,
+  nextUrl,
+  indexVersion,
+} = Astro.props;
+
+const isPaginatedSubpage = currentPage > 1;
+const pageTitle = isPaginatedSubpage
+  ? `Kenangan — In Memory — Halaman ${currentPage}`
+  : 'Kenangan — In Memory';
+const pageDescription = isPaginatedSubpage
+  ? `Daftar kenangan untuk mereka yang telah pergi — Halaman ${currentPage}`
+  : 'Daftar kenangan untuk mereka yang telah pergi.';
+
+const ssrGridId = 'memory-ssr-grid';
+const resultsGridId = 'memory-search-results';
+const emptyId = 'memory-search-empty';
+const paginationId = 'memory-pagination';
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <BaseHead
+      title={pageTitle}
+      description={pageDescription}
+      prevUrl={prevUrl}
+      nextUrl={nextUrl}
+    />
+  </head>
+  <body class="bg-stone-50 min-h-screen flex flex-col">
+    <Header />
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-6 py-16">
+      <div class="text-center mb-14">
+        <p class="text-xs font-semibold text-stone-600 uppercase tracking-widest mb-3">Mengenang Mereka</p>
+        <h1 class="font-serif text-4xl font-semibold text-stone-900 mb-4">Kenangan</h1>
+        <p class="text-stone-600 max-w-md mx-auto leading-relaxed">
+          Mereka telah pergi, namun kisah dan kebaikan mereka akan selalu hidup di hati kita.
+        </p>
+        <div aria-hidden="true" class="w-12 h-px bg-stone-300 mx-auto mt-6"></div>
+      </div>
+
+      <ArchiveSearch
+        mode="memory"
+        totalItems={totalItems}
+        indexVersion={indexVersion}
+        currentPage={currentPage}
+        ssrGridId={ssrGridId}
+        resultsGridId={resultsGridId}
+        emptyId={emptyId}
+        paginationId={paginationId}
+      />
+
+      {totalItems === 0 ? (
+        <div class="text-center py-20 text-stone-600">
+          <p class="text-lg">Belum ada kenangan yang ditambahkan.</p>
+        </div>
+      ) : (
+        <>
+          <div id={ssrGridId} class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {memories.map((memory) => (
+              <MemoryCard memory={memory} />
+            ))}
+          </div>
+
+          <div
+            id={resultsGridId}
+            hidden
+            class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          ></div>
+
+          <div id={emptyId} hidden class="hidden text-center py-20 text-stone-600">
+            <p data-search-empty-message class="text-lg mb-6"></p>
+            <button
+              type="button"
+              data-search-reset
+              class="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-white border border-stone-200 text-sm font-medium text-stone-800 hover:bg-stone-100 hover:border-stone-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50"
+            >
+              Tampilkan semua kenangan
+            </button>
+          </div>
+
+          <Pagination
+            id={paginationId}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            basePath="/memory"
+            variant="memory"
+          />
+        </>
+      )}
+    </main>
+
+    <Footer />
+  </body>
+</html>
+
+<style>
+  a { text-decoration: none; }
+</style>

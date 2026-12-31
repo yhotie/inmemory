@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import MemoryArchivePage from '../../../components/MemoryArchivePage.astro';
+import { ARCHIVE_PAGE_SIZE } from '../../../consts';
+import { getExtraPageNumbers, paginateItems } from '../../../utils/archive';
+import { getMemoriesIndexVersion, getSortedMemories } from '../../../utils/memories';
+
+export async function getStaticPaths() {
+  const allMemories = await getSortedMemories();
+  const extraPages = getExtraPageNumbers(allMemories.length, ARCHIVE_PAGE_SIZE);
+  const indexVersion = getMemoriesIndexVersion(allMemories);
+
+  return extraPages.map((pageNumber) => {
+    const page = paginateItems(allMemories, pageNumber, ARCHIVE_PAGE_SIZE, '/memory');
+    return {
+      params: { page: String(pageNumber) },
+      props: {
+        memories: page.items,
+        currentPage: page.currentPage,
+        totalPages: page.totalPages,
+        totalItems: page.totalItems,
+        prevUrl: page.prevUrl,
+        nextUrl: page.nextUrl,
+        indexVersion,
+      },
+    };
+  });
+}
+
+interface Props {
+  memories: CollectionEntry<'memory'>[];
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  prevUrl?: string;
+  nextUrl?: string;
+  indexVersion: string;
+}
+
+const props = Astro.props;
+---
+
+<MemoryArchivePage {...props} />

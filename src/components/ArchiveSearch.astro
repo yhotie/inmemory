@@ -1,0 +1,146 @@
+---
+import { SEARCH_MIN_ENTRIES } from '../consts';
+
+interface Props {
+  mode: 'memory' | 'poster';
+  totalItems: number;
+  indexVersion: string;
+  currentPage: number;
+  ssrGridId: string;
+  resultsGridId: string;
+  emptyId: string;
+  paginationId: string;
+}
+
+const {
+  mode,
+  totalItems,
+  indexVersion,
+  currentPage,
+  ssrGridId,
+  resultsGridId,
+  emptyId,
+  paginationId,
+} = Astro.props;
+
+const shouldRender = totalItems >= SEARCH_MIN_ENTRIES;
+const inputId = `${mode}-archive-search-input`;
+const labelText = mode === 'poster' ? 'Cari poster kenangan' : 'Cari kenangan';
+const placeholder =
+  mode === 'poster'
+    ? 'Cari nama atau deskripsi poster...'
+    : 'Cari nama atau deskripsi kenangan...';
+const focusRingClass =
+  mode === 'poster'
+    ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-100'
+    : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50';
+---
+
+{shouldRender && (
+  <div
+    class="archive-search max-w-md mx-auto mb-10"
+    data-archive-search
+    data-mode={mode}
+    data-index-url={`/search-index.json?v=${indexVersion}`}
+    data-current-page={String(currentPage)}
+    data-ssr-grid-id={ssrGridId}
+    data-results-grid-id={resultsGridId}
+    data-empty-id={emptyId}
+    data-pagination-id={paginationId}
+  >
+    <form role="search" data-search-form class="relative flex items-center">
+      <label for={inputId} class="sr-only">
+        {labelText}
+      </label>
+
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none absolute left-4 w-4 h-4 text-stone-500 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.75"
+          d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"
+        />
+      </svg>
+
+      <input
+        id={inputId}
+        type="search"
+        name="q"
+        data-search-input
+        placeholder={placeholder}
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        class={`archive-search-input w-full min-h-11 rounded-full bg-white border border-stone-200 pl-11 pr-12 py-2.5 text-sm text-stone-800 placeholder:text-stone-500 shadow-2xs transition-colors hover:border-stone-300 focus:border-stone-400 ${focusRingClass}`}
+      />
+
+      <button
+        type="button"
+        data-search-clear
+        hidden
+        aria-label="Hapus pencarian"
+        class={`hidden absolute right-1 items-center justify-center min-h-11 min-w-11 rounded-full text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors cursor-pointer ${focusRingClass}`}
+      >
+        <svg
+          aria-hidden="true"
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.75"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </form>
+
+    <p
+      data-search-status
+      role="status"
+      aria-live="polite"
+      class="mt-2.5 min-h-[1.25rem] text-center text-xs text-stone-600"
+    ></p>
+
+    <div
+      data-search-error
+      hidden
+      role="alert"
+      class="hidden mt-3 flex-wrap items-center justify-center gap-3 rounded-2xl border border-stone-300 bg-white px-4 py-3 text-sm text-stone-700"
+    >
+      <span>Indeks pencarian belum dapat dimuat.</span>
+      <button
+        type="button"
+        data-search-retry
+        class={`inline-flex items-center justify-center min-h-11 px-4 rounded-full border border-stone-300 bg-stone-50 text-xs font-medium text-stone-800 hover:bg-stone-100 transition-colors cursor-pointer ${focusRingClass}`}
+      >
+        Coba lagi
+      </button>
+    </div>
+  </div>
+)}
+
+<script>
+  import { initArchiveSearch } from '../scripts/archive-search';
+  initArchiveSearch();
+</script>
+
+<style is:global>
+  .archive-search-input::-webkit-search-decoration,
+  .archive-search-input::-webkit-search-cancel-button,
+  .archive-search-input::-webkit-search-results-button,
+  .archive-search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+</style>
