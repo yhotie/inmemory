@@ -1,0 +1,134 @@
+---
+import {
+  type ArchiveBasePath,
+  getPageUrl,
+  getPaginationRange,
+} from '../utils/archive';
+
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  basePath: ArchiveBasePath;
+  variant?: 'memory' | 'poster';
+  id?: string;
+}
+
+const {
+  currentPage,
+  totalPages,
+  basePath,
+  variant = 'memory',
+  id,
+} = Astro.props;
+
+const range = totalPages > 1 ? getPaginationRange(currentPage, totalPages) : [];
+const prevUrl = currentPage > 1 ? getPageUrl(basePath, currentPage - 1) : undefined;
+const nextUrl = currentPage < totalPages ? getPageUrl(basePath, currentPage + 1) : undefined;
+
+const focusRingClass =
+  variant === 'poster'
+    ? 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-100'
+    : 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-700 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-50';
+
+const navControlBase =
+  'inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-4 rounded-full border text-sm font-medium transition-colors no-underline';
+const navControlActive = `${navControlBase} bg-white border-stone-200 text-stone-700 hover:bg-stone-100 hover:border-stone-300 hover:text-stone-900 ${focusRingClass}`;
+const navControlDisabled = `${navControlBase} bg-transparent border-stone-200/70 text-stone-400 cursor-not-allowed select-none`;
+
+const pageLinkBase =
+  'inline-flex items-center justify-center min-h-11 min-w-11 px-3 rounded-full text-sm font-medium transition-colors no-underline';
+const pageLinkDefault = `${pageLinkBase} text-stone-700 hover:bg-stone-200/70 hover:text-stone-900 ${focusRingClass}`;
+const pageLinkCurrent = `${pageLinkBase} bg-stone-800 text-stone-50`;
+---
+
+{totalPages > 1 && (
+  <nav id={id} aria-label="Navigasi halaman" class="mt-14 flex flex-col items-center gap-3">
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      {prevUrl ? (
+        <a href={prevUrl} rel="prev" class={navControlActive}>
+          <svg
+            aria-hidden="true"
+            class="w-4 h-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Sebelumnya</span>
+        </a>
+      ) : (
+        <span aria-disabled="true" class={navControlDisabled}>
+          <svg
+            aria-hidden="true"
+            class="w-4 h-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Sebelumnya</span>
+        </span>
+      )}
+
+      <ul class="flex flex-wrap items-center justify-center gap-1 list-none p-0 m-0">
+        {range.map((item) =>
+          item === 'ellipsis' ? (
+            <li aria-hidden="true" class="inline-flex items-center justify-center min-h-11 min-w-8 text-stone-500 select-none">
+              …
+            </li>
+          ) : item === currentPage ? (
+            <li>
+              <span aria-current="page" class={pageLinkCurrent}>
+                {item}
+              </span>
+            </li>
+          ) : (
+            <li>
+              <a
+                href={getPageUrl(basePath, item)}
+                aria-label={`Halaman ${item}`}
+                class={pageLinkDefault}
+              >
+                {item}
+              </a>
+            </li>
+          )
+        )}
+      </ul>
+
+      {nextUrl ? (
+        <a href={nextUrl} rel="next" class={navControlActive}>
+          <span>Berikutnya</span>
+          <svg
+            aria-hidden="true"
+            class="w-4 h-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>
+      ) : (
+        <span aria-disabled="true" class={navControlDisabled}>
+          <span>Berikutnya</span>
+          <svg
+            aria-hidden="true"
+            class="w-4 h-4 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      )}
+    </div>
+
+    <p class="text-xs text-stone-500 tracking-wide">
+      Halaman {currentPage} dari {totalPages}
+    </p>
+  </nav>
+)}
